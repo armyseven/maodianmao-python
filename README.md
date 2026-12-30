@@ -203,7 +203,7 @@ CSS 的 `cubic-bezier` 已经能近似（见 `--ease-spring`），
 
 ## 安装
 
-1. 到 [Releases](https://github.com/armyseven/fanren-python/releases) 下载
+1. 到 [Releases](https://github.com/armyseven/tiance/releases) 下载
    `PyLearn-<版本>-arm64-v8a-debug.apk`
 2. 传到手机，允许「未知来源」后安装
 3. 打开即可用，**不需要任何网络权限**

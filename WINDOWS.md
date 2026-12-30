@@ -132,7 +132,7 @@ $env:GITHUB_TOKEN = "ghp_xxxxxxxx"
 
 适合已经用 SSH 推过代码的情况：
 
-1. 打开 <https://github.com/armyseven/fanren-python/actions/workflows/build-apk.yml>
+1. 打开 <https://github.com/armyseven/tiance/actions/workflows/build-apk.yml>
 2. 右边 **Run workflow** → `main` 分支 → **Run workflow**
 3. 等 5-10 分钟，进去点这次运行
 4. 页面底部 **Artifacts** → 点 `pylearn-apk` 下载 zip
@@ -198,7 +198,7 @@ ssh -T git@github.com
 # 看到 "Hi armyseven! You've successfully authenticated" 就成了
 
 # 5. 改 remote 用 SSH
-git remote set-url origin git@github.com:armyseven/fanren-python.git
+git remote set-url origin git@github.com:armyseven/tiance.git
 ```
 
 ---

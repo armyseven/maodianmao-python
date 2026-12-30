@@ -50,7 +50,7 @@
 > 改了 `app.css` / `app.js` 后**必须重启服务**才生效；`start.sh` 检测到端口占用会报错退出。
 
 **项目路径**：`/Users/armyseven/Downloads/baidutongbu/tools_for_python_own/101-learnpythonapk`
-**仓库**：`github.com/armyseven/fanren-python`（分支 `main`）
+**仓库**：`github.com/armyseven/tiance`（分支 `main`）
 **文档语言**：**中文**（用户硬要求）
 **最后更新**：2026-12-29
 **当前版本**：**0.2.7**（`versionCode 20700`）

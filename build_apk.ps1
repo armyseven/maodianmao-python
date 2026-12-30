@@ -25,7 +25,7 @@
     需要权限：repo（push）+ actions:write（触发 workflow）。
 
 .PARAMETER Repo
-    仓库名。默认 armyseven/fanren-python。
+    仓库名。默认 armyseven/tiance。
 
 .EXAMPLE
     .\build_apk.ps1
@@ -44,7 +44,7 @@ param(
     [string]$Message = "",
     [switch]$SkipPush,
     [string]$Token = $env:GITHUB_TOKEN,
-    [string]$Repo = "armyseven/fanren-python"
+    [string]$Repo = "armyseven/tiance"
 )
 
 $ErrorActionPreference = "Stop"
