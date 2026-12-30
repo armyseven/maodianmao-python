@@ -53,10 +53,12 @@ jobs:
       - name: 找到 APK
         id: apk
         run: |
-          APK=$(find android -name "*.apk" -type f | head -1)
+          # Briefcase 0.4+ 把输出放在 build/<app>/<platform>/...，
+          # 老版本放在 android/。两个都找，谁先匹配到用谁。
+          APK=$(find build android -name "*.apk" -type f 2>/dev/null | head -1)
           if [ -z "$APK" ]; then
-            echo "❌ 没找到 APK"
-            find android -name "*.apk" -o -name "*.aab" | head
+            echo "❌ 没找到 APK（build/ 和 android/ 下都没有）"
+            find build android -name "*.apk" -o -name "*.aab" 2>/dev/null | head
             exit 1
           fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
