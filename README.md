@@ -1,4 +1,4 @@
-# 锚点猫-python · 离线自学 App
+# �# 锚点猫-python · 离线自学 App
 
 一款**完全离线**的自学刷题 App，用 Python 写成，通过 Briefcase 打包成 Android APK。
 九门科目、一百二十余万道题，全部在本地运行——不联网、无账号、无后端。
@@ -203,7 +203,7 @@ CSS 的 `cubic-bezier` 已经能近似（见 `--ease-spring`），
 
 ## 安装
 
-1. 到 [Releases](https://github.com/armyseven/tiance/releases) 下载
+1. 到 [Releases](https://github.com/armyseven/maodianmao-python/releases) 下载
    `PyLearn-<版本>-arm64-v8a-debug.apk`
 2. 传到手机，允许「未知来源」后安装
 3. 打开即可用，**不需要任何网络权限**
