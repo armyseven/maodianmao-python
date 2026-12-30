@@ -1,4 +1,4 @@
-// 凡人修仙传 前端交互。原生 ES Module，禁止 npm / bundler / CDN。
+// 天策 前端交互。原生 ES Module，禁止 npm / bundler / CDN。
 // 禁止用 innerHTML 拼接学员输入 —— 一律 textContent。
 
 const $ = (sel, root = document) => root.querySelector(sel);

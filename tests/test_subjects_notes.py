@@ -320,7 +320,7 @@ def test_index_shows_all_subjects(srv):
     status, _, body = _req(srv, "GET", "/", raw=True)
     text = body.decode("utf-8")
     assert status == 200
-    assert "凡人修仙传" in text
+    assert "天策" in text
     for name in ("Python", "Linux", "Docker", "K8s", "驾照"):
         assert name in text
 

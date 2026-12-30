@@ -1,4 +1,4 @@
-# HANDOFF — PyLearn / 凡人修仙传
+# HANDOFF — PyLearn / 天策（原「凡人修仙传」）
 
 > ## ⚠️ 平台说明（先读这段）
 > **本副本 `102-learnpythonapk_win11` 是 Windows 工作副本**（Win11 开发机）。
@@ -244,7 +244,7 @@ uv run pytest -q --basetemp=/tmp/pylearn-pytest   # 432 passed
 
 ## 2. 这是什么
 
-**凡人修仙传 / PyLearn** 是**离线刷题 App**，把技术学习包装成修仙升级。
+**天策 / PyLearn**（原「凡人修仙传」）是**离线刷题 App**，把技术学习包装成修仙升级。
 
 - **技术栈**：Python 3.12 + 自建 SSR（Jinja2）+ 原生 HTTP Server（`http.server`），
   用 **Briefcase** 打成 Android APK（**Chaquopy** 在 App 里跑 Python）
