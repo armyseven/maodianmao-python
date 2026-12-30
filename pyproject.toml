@@ -1,6 +1,6 @@
 [project]
 name = "pylearn"
-version = "0.3.1"
+version = "0.0.0.1"
 description = "交互式 Python 自学系统（Android APK 版）"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -26,7 +26,7 @@ filterwarnings = ["ignore::DeprecationWarning"]
 [tool.briefcase]
 project_name = "PyLearn"
 bundle = "com.pylearn"
-version = "0.3.1"
+version = "0.0.0.1"
 license = "MIT"
 license_files = ["LICENSE"]
 authors = [{ name = "armyseven", email = "army.seven@outlook.com" }]
