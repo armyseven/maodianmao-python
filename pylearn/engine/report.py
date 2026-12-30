@@ -16,7 +16,7 @@ HTML_TEMPLATE = """<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>锚点猫-python · 学习报告</title>
+<title>锚点猫 · 学习报告</title>
 <style>
   body { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
          margin: 32px auto; max-width: 720px; padding: 0 20px; color: #1A1D22; line-height: 1.7; }
@@ -28,7 +28,7 @@ HTML_TEMPLATE = """<!doctype html>
 </style>
 </head>
 <body>
-<h1>锚点猫-python · 学习报告</h1>
+<h1>锚点猫 · 学习报告</h1>
 <p class="muted">生成时间：{{ generated }}　·　平台：{{ platform }}</p>
 <p class="muted">作者：armyseven　·　army.seven@outlook.com</p>
 <table>
@@ -74,7 +74,7 @@ def build(stages: list | None = None) -> dict:
 
 def to_markdown(data: dict) -> str:
     lines = [
-        "# 锚点猫-python · 学习报告",
+        "# 锚点猫 · 学习报告",
         "",
         f"- 生成时间：{data['generated']}",
         f"- 平台：{data['platform']}",

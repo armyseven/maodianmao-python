@@ -328,7 +328,7 @@ def serve(host: str = config.HOST, port: int = config.PORT) -> None:
     _warmup()
     httpd = make_server(host, port)
     url = f"http://{host}:{port}/"
-    print(f"锚点猫-python 已启动：{url}")
+    print(f"锚点猫 已启动：{url}")
 
     if config.detect_platform() == "android":
         shell.start_background(httpd.serve_forever)

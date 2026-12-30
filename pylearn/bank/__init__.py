@@ -1,4 +1,4 @@
-"""锚点猫-python · Python 专栏题库：程序化生成的刷题数据（10 个阶段，每阶段 6400 道）。"""
+"""锚点猫 · Python 专栏题库：程序化生成的刷题数据（10 个阶段，每阶段 6400 道）。"""
 
 from __future__ import annotations
 

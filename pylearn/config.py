@@ -10,12 +10,12 @@ import os
 import sys
 from pathlib import Path
 
-APP_NAME = "锚点猫-python"
+APP_NAME = "锚点猫"
 #: 作者信息（显示在「我的 → 关于」和报告里）
 AUTHOR = "armyseven"
 AUTHOR_EMAIL = "army.seven@outlook.com"
 AUTHOR_GITHUB = "https://github.com/armyseven"
-#: 首页大标题。App 名是产品名（锚点猫-python），专栏名是内容分类（Python）。
+#: 首页大标题。App 名是产品名（锚点猫），专栏名是内容分类（Python）。
 COLUMN_NAME = "Python 修仙编程"
 COLUMN_SUBTITLE = "十重境界，从第一个 print 到能独立写 200 行小项目。"
 

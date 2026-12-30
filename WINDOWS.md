@@ -1,4 +1,4 @@
-# W# Windows 上使用 PyLearn
+# Windows 上使用 PyLearn
 
 > 这份文档面向 **Windows 11** 开发机。Mac 相关内容见文末「与 Mac 的分工」。
 
