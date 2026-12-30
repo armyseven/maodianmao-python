@@ -33,9 +33,9 @@ authors = [{ name = "armyseven", email = "army.seven@outlook.com" }]
 url = "https://github.com/armyseven/fanren-python"
 
 [tool.briefcase.app.pylearn]
-formal_name = "天策"
-description = "天策 · 离线自学 App（Python / Linux / Docker / K8s / 驾照）"
-long_description = """天策是一套离线可用的自学 App，共五门科目。
+formal_name = "锚点猫-python"
+description = "锚点猫-python · 离线自学 App（Python / Linux / Docker / K8s / 驾照）"
+long_description = """锚点猫-python是一套离线可用的自学 App，共五门科目。
 
 Python 修仙编程：十重境界，从第一个 print 学到能独立写 200 行小项目，
 64000 道按主题确定性生成的练习题，每题带学习目的与知识点。
