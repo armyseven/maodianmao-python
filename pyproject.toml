@@ -108,3 +108,13 @@ dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]
+
+# Windows 开发机的可选依赖组。默认不装，需要时：
+#   uv pip install -e ".[dev]" --python .venv-win\Scripts\python.exe
+#
+# 为什么单独列：本项目的通用依赖（jinja2 / markdown / pillow）在 Windows 上都能装，
+# 但 toga-android / briefcase 这类**打包期依赖**在 Windows 上装不了也不用装 ——
+# 它们只在 macOS/Linux 的打包环境里有意义（Windows 走 GitHub Actions 云端构建）。
+# 这里不加任何包，只是占位说明；以后要加 Windows 专属工具（如 pywin32 做托盘图标）
+# 就往这里放，不会影响 Mac 副本。
+windows-dev = []

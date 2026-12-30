@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from pylearn.runner import sandbox
@@ -32,6 +34,9 @@ class TestDesktopBackend:
         assert result.timed_out
         assert result.exit_code == -1
 
+    @pytest.mark.skipif(sys.platform == "win32",
+                        reason="Windows 没有 resource 模块（无 RLIMIT_CPU），"
+                               "只能靠 subprocess timeout 兜底，exit_code 是 -1 不是 -24")
     def test_infinite_loop_killed_by_cpu_limit(self):
         """RLIMIT_CPU 会在 subprocess timeout 之前触发，同样算超时。"""
         result = DesktopBackend().run("while True: pass")

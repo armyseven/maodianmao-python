@@ -1,0 +1,92 @@
+name: Build APK
+
+# 手动触发，或推 tag 时自动构建。
+# 不用 push 到 main 自动跑：每次改代码都打一次 APK 太慢（5~10 分钟），
+# 而且大多数改动不需要立刻出包。要出包就 `workflow_dispatch` 或推 tag。
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # GitHub 的 ubuntu-latest 镜像自带 JDK 17 + Android SDK（含 build-tools / platform 35）。
+      # Chaquopy 只认 JDK 17，镜像里正好是 17，不需要额外装。
+      - name: 确认 JDK / Android SDK
+        run: |
+          java -version
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" 2>/dev/null | tail -3
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      # Briefcase 用 uv tool 装：和项目依赖隔离，避免 uv sync 把 dev 依赖带进打包环境
+      - name: 安装 Briefcase
+        run: uv tool install briefcase
+
+      - name: 安装项目依赖
+        run: uv sync --no-dev
+
+      # 生成 android 工程（gradle wrapper / AndroidManifest / build.gradle）
+      - name: 生成 Android 工程
+        run: uv run briefcase create android --no-input
+
+      # 构建 debug APK。
+      # 注意：这里是 **debug 签名**，能装能用，但不能上架 Google Play。
+      # 上架要配 release keystore（见 HANDOFF 8.5 节）。
+      - name: 构建 debug APK
+        run: uv run briefcase build android --no-input
+
+      - name: 找到 APK
+        id: apk
+        run: |
+          APK=$(find android -name "*.apk" -type f | head -1)
+          if [ -z "$APK" ]; then
+            echo "❌ 没找到 APK"
+            find android -name "*.apk" -o -name "*.aab" | head
+            exit 1
+          fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s "$APK")" >> "$GITHUB_OUTPUT"
+          echo "APK: $APK ($(du -h "$APK" | cut -f1))"
+
+      - name: 上传 APK（Artifact）
+        uses: actions/upload-artifact@v4
+        with:
+          name: pylearn-apk
+          path: ${{ steps.apk.outputs.path }}
+          retention-days: 30
+
+      # 推 tag 时自动发 Release（workflow_dispatch 手动跑时不发）
+      - name: 创建 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.apk.outputs.path }}
+          generate_release_notes: true
+
+      - name: 构建摘要
+        run: |
+          echo "## APK 构建完成 ✅" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 项 | 值 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 文件 | \`$(basename ${{ steps.apk.outputs.path }})\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 大小 | $(( ${{ steps.apk.outputs.size }} / 1024 / 1024 )) MB |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 签名 | debug（可安装，不可上架） |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 架构 | arm64-v8a |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "下载地址：**Actions 页面 → 本次运行 → Artifacts → pylearn-apk**" >> "$GITHUB_STEP_SUMMARY"

@@ -107,8 +107,21 @@ def _check_call(node: ast.Call) -> str:
 
 
 def limits():
-    """桌面后端的 preexec_fn：限制 CPU / 内存 / 进程数 / 文件大小。"""
-    import resource
+    """桌面后端的 preexec_fn：限制 CPU / 内存 / 进程数 / 文件大小。
+
+    Windows 没有 `resource` 模块（Unix 专有）——直接 return None，
+    让 subprocess 用默认（preexec_fn=None 合法）。
+    代价：Windows 上没有 CPU/内存硬限制，只有 subprocess 的 timeout 兜底。
+    够用：学员代码是浏览器提交的、不是不可信网络输入；App 离线单机用。
+
+    原来在 Windows 上这里 `import resource` 会抛 ImportError，
+    整个 preexec_fn 失败 → 子进程起不来 → /api/run 全部返回
+    "执行器异常：No module named 'resource'"，等于刷题功能不可用。
+    """
+    try:
+        import resource
+    except ImportError:
+        return None
 
     def _apply():
         # 逐条 try：macOS 上 RLIMIT_AS 无法低于当前占用（报

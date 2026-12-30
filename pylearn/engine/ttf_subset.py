@@ -32,6 +32,7 @@ TrueType 子集化的最小必要集合（缺一不可）：
 
 from __future__ import annotations
 
+import os
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -564,6 +565,18 @@ FONT_CANDIDATES = (
     "/System/Library/Fonts/STHeiti Medium.ttc",
     "/System/Library/Fonts/Supplemental/Songti.ttc",
     "/Library/Fonts/Arial Unicode.ttf",
+    # Windows。注意本模块只吃 TrueType（glyf），CFF/OTF 会返回 None 然后试下一个：
+    #   simhei.ttf   黑体，纯 TrueType，最保险
+    #   msyh.ttc     微软雅黑（TTC 容器，内部是 TrueType，能读）
+    #   simsun.ttc   宋体（同上）
+    #   Deng.ttf     等线
+    # 首选仍是上面的 assets/cjk-subset.ttf，这些只是兜底（自带字体缺失时）。
+    # Windows 上路径从 WINDIR 拼，不硬编码 C:\（系统盘不一定是 C）。
+    str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "simhei.ttf"),
+    str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "msyh.ttc"),
+    str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "simsun.ttc"),
+    str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "Deng.ttf"),
+    str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "msyhbd.ttc"),
     # Linux。路径要覆盖不同发行版的实际安装位置：
     #   Debian/Ubuntu 的 fonts-wqy-zenhei → /usr/share/fonts/truetype/wqy/wqy-zenhei.ttc
     #   Debian/Ubuntu 的 fonts-noto-cjk   → /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc

@@ -80,11 +80,44 @@ def load_stage_file(path: Path) -> Stage:
     return Stage(stage=stage_no, title=raw.get("title", ""), chapters=chapters)
 
 
+# ---- 课程数据缓存 -------------------------------------------------------
+# 每个页面都要用课程树（_base() 一次，部分 handler 里还有一次），
+# 而 load_all 要读 10 个 stage-*.json + N 个 bank-*.json 并逐条构造 dataclass。
+# 实测单次 7~9ms；缓存后 0.1ms。
+#
+# 失效策略：拿目录里所有 json 的 (文件名, mtime_ns) 当指纹，指纹变了才重解析。
+# 只做 stat 不做 IO，20 来个文件的 stat 约 0.2ms，比解析 JSON 便宜两个数量级。
+# ⚠️ 返回的 Stage 列表必须当**只读**用 —— 缓存是共享对象，任何 append / 改字段
+# 都会污染后续请求。
+_cache: dict[str, tuple[tuple[tuple[str, int], ...], list[Stage]]] = {}
+
+
+def _fingerprint(directory: Path) -> tuple[tuple[str, int], ...]:
+    """目录里所有 json 的 (名字, mtime_ns)，作为缓存指纹。"""
+    try:
+        return tuple(sorted(
+            (p.name, p.stat().st_mtime_ns) for p in directory.glob("*.json")
+        ))
+    except OSError:
+        return ()
+
+
+def clear_cache() -> None:
+    """清缓存。测试和「课程数据热更新」场景用。"""
+    _cache.clear()
+
+
 def load_all(directory: Path | None = None) -> list[Stage]:
-    """按文件名顺序读取 stage-XX.json，返回阶段列表。"""
+    """按文件名顺序读取 stage-XX.json，返回阶段列表（结果按目录指纹缓存）。"""
     directory = directory or curriculum_dir()
     if not directory.exists():
         raise CurriculumError(f"课程目录不存在：{directory}")
+
+    key = str(directory)
+    stamp = _fingerprint(directory)
+    cached = _cache.get(key)
+    if cached is not None and cached[0] == stamp:
+        return cached[1]
 
     stages: list[Stage] = []
     for path in sorted(directory.glob("stage-*.json")):
@@ -103,6 +136,7 @@ def load_all(directory: Path | None = None) -> list[Stage]:
         for chapter in bank.chapters:
             target.chapters.append(chapter)
 
+    _cache[key] = (stamp, stages)
     return stages
 
 

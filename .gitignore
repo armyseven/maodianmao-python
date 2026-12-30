@@ -33,3 +33,9 @@ assets/icons/_old_backup/
 # 设计探索稿（成品已进 assets/icons/）
 assets/logo/_preview-*.png
 .openidea/
+
+# Windows 运行期临时文件
+.pylearn.pid
+.pytest-tmp*
+.pt*
+.venv*/

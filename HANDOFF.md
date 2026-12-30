@@ -1,5 +1,29 @@
 # HANDOFF — PyLearn / 凡人修仙传
 
+> ## ⚠️ 平台说明（先读这段）
+> **本副本 `102-learnpythonapk_win11` 是 Windows 工作副本**（Win11 开发机）。
+> 所有命令用 PowerShell / `.\xxx.ps1`，**不是** `/Users/armyseven/...` 那套 Mac 路径。
+>
+> | 场景 | 用什么 |
+> |---|---|
+> | Windows 开发 / 测试 / 起服务 | 本文 + **`WINDOWS.md`**（平台专属细节） |
+> | 打包 APK（不依赖 Mac） | `.\build_apk.ps1` → GitHub Actions 云端构建 |
+> | macOS 开发 / 本机构建 | `101-learnpythonapk` 那份 + 本文后半 |
+>
+> **Windows 上的命令对照**：
+> ```powershell
+> .\start.ps1                                    # 起服务（Mac: ./start.sh）
+> .\test.ps1                                     # 跑测试（Mac: uv run pytest）
+> .\doctor.ps1                                   # 环境自检
+> .\build_apk.ps1                                # 云端打包 APK
+> # pytest 的 --basetemp 在 Windows 上用 .\.pytest-tmp（不是 /tmp）
+> ```
+>
+> **本文档里的 Mac 路径 / bash 命令保留原样**（Mac 副本还在用），
+> Windows 下按上表替换即可。
+
+---
+
 > **给接手 AI 的一句话**：这是个**离线刷题 App**（Python + Briefcase 打 Android APK），
 > 最新已发布 **0.2.7**（`e431e76`，已推送 main），**432 项测试全绿**，工作区干净。
 > 0.2.7 把语言课数从 50 提到 100（7 类），总题量 **110 万 → 180 万**。

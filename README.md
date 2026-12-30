@@ -214,7 +214,24 @@ CSS 的 `cubic-bezier` 已经能近似（见 `--ease-spring`），
 
 ## 从源码构建
 
-### 环境要求
+### 方式一：Windows 本机开发 + 云端打包（推荐，不依赖 Mac）
+
+日常开发、跑测试、起本地服务全部在 Windows 完成；**只把打包交给
+GitHub Actions**（Linux runner 自带 JDK 17 + Android SDK）。
+
+详见 **[`WINDOWS.md`](WINDOWS.md)**，一条命令自检：`.\doctor.ps1`
+
+```powershell
+.\start.ps1        # 起服务（或双击 start.bat）
+.\test.ps1         # 跑测试
+.\build_apk.ps1    # push → 云端构建 → 下载 APK 到 .\dist\
+```
+
+> 为什么 Windows 本机不打 APK：Briefcase + Chaquopy 只支持 macOS arm64 /
+> Linux x86_64。Windows 上缺 JDK 17 + Android SDK + NDK（约 2GB），且
+> Chaquopy 的 native 构建脚本是 bash。本机硬装能试，但维护成本远高于用 CI。
+
+### 方式二：本机直接打包（macOS arm64 / Linux x86_64）
 
 | 项 | 版本 |
 |----|------|
@@ -225,8 +242,8 @@ CSS 的 `cubic-bezier` 已经能近似（见 `--ease-spring`），
 
 > ⚠️ **Linux aarch64 无法构建**。Google 只发布 linux-x86_64 的 build-tools，
 > ARM 服务器跑不了 gradle。请在 Mac 上构建，或把代码同步过去。
-
-### 构建
+>
+> Windows 请用上面的方式一（云端构建）。
 
 ```bash
 uv sync                                        # 安装依赖

@@ -322,7 +322,30 @@ def static_file(handler, rel: str) -> None:
     immutable = "v" in handler.query if hasattr(handler, "query") else False
     cache = ("public, max-age=31536000, immutable" if immutable
              else "public, max-age=300")
-    handler._send(200, target.read_bytes(), ctype, {"Cache-Control": cache})
+    body = _read_static_cached(target)
+    handler._send(200, body, ctype, {"Cache-Control": cache})
+
+
+# 静态文件的原始字节缓存：按 (路径, mtime_ns, size) 做键。
+# 为什么缓存：app.css 现在 170KB，每个请求都 read_bytes() + gzip.compress()
+# 一遍，实测 33ms（不缓存时）。缓存后 1~2ms。
+# ⚠️ 键里带 mtime，改文件立刻失效 —— 开发时改 CSS 不用重启服务（虽然 build_id
+# 变不变是另一回事）。
+_static_cache: dict[str, tuple[int, int, bytes]] = {}
+
+
+def _read_static_cached(target) -> bytes:
+    try:
+        st = target.stat()
+    except OSError:
+        return target.read_bytes()
+    key = str(target)
+    hit = _static_cache.get(key)
+    if hit and hit[0] == st.st_mtime_ns and hit[1] == st.st_size:
+        return hit[2]
+    data = target.read_bytes()
+    _static_cache[key] = (st.st_mtime_ns, st.st_size, data)
+    return data
 
 
 def favicon(handler) -> None:
