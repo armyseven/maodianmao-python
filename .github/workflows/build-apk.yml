@@ -78,13 +78,22 @@ jobs:
           fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "size=$(stat -c%s "$APK")" >> "$GITHUB_OUTPUT"
-          echo "APK: $APK ($(du -h "$APK" | cut -f1))"
+          # Release 资产必须用 ASCII 名字：GitHub 的资产名会截断中文（实测
+          # 「锚点猫-...」变成「-...」），所以这里重命名成 maodianmao-<版本>-...
+          VER="${GITHUB_REF_NAME#v}"
+          [ "$VER" = "$GITHUB_REF_NAME" ] && VER="$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)"
+          NAME="maodianmao-${VER}-arm64-v8a-debug.apk"
+          mkdir -p dist
+          cp -f "$APK" "dist/$NAME"
+          echo "asset=dist/$NAME" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "APK: $APK ($(du -h "$APK" | cut -f1)) → dist/$NAME"
 
       - name: 上传 APK（Artifact）
         uses: actions/upload-artifact@v4
         with:
           name: pylearn-apk
-          path: ${{ steps.apk.outputs.path }}
+          path: ${{ steps.apk.outputs.asset }}
           retention-days: 30
 
       # 推 tag 时自动发 Release（workflow_dispatch 手动跑时不发）
@@ -92,7 +101,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.apk.outputs.path }}
+          files: ${{ steps.apk.outputs.asset }}
           generate_release_notes: true
 
       - name: 构建摘要
