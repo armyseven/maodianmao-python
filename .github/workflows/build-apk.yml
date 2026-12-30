@@ -44,6 +44,21 @@ jobs:
       - name: 生成 Android 工程
         run: uv run briefcase create android --no-input
 
+      # 注入 App 图标（Briefcase 的 create 会用自己的默认图标覆盖 res/mipmap-*，
+      # 所以必须在 create 之后、build 之前替换。顺序反了会被冲掉）
+      - name: 注入 App 图标
+        run: |
+          RES=$(find build -type d -path "*android*gradle/app/src/main/res" | head -1)
+          if [ -z "$RES" ]; then
+            echo "❌ 找不到 res 目录："; find build -maxdepth 4 -type d | head -20; exit 1
+          fi
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp -f "assets/icons/icon-${d}.png"            "$RES/mipmap-${d}/ic_launcher.png"
+            cp -f "assets/icons/icon-${d}-round.png"      "$RES/mipmap-${d}/ic_launcher_round.png"
+            cp -f "assets/icons/icon-${d}-foreground.png" "$RES/mipmap-${d}/ic_launcher_foreground.png"
+          done
+          echo "✅ 图标已注入 $RES"
+
       # 构建 debug APK。
       # 注意：这里是 **debug 签名**，能装能用，但不能上架 Google Play。
       # 上架要配 release keystore（见 HANDOFF 8.5 节）。
