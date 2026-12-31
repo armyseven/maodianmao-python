@@ -73,11 +73,11 @@ def page(handler) -> None:
     else:
         next_y, next_m = year, month + 1
 
-    # 年份快捷跳转：以当前年为锚点，往前 2 档、往后 2 档，每 10 年一档。
-    # ⚠️ 不能用 `decade = year//10*10` 再 range。那会让 2026 年渲染出
-    #   2010/2020/2030/2040，既乱序又跳过了真正相邻的 2016/2036。
-    quick_years = [y for y in (year - 20, year - 10, year, year + 10, year + 20)
-                   if YEAR_MIN <= y <= YEAR_MAX]
+    # 年份快捷跳转：**倒序连续 5 年**（2026 / 2025 / 2024 / 2023 / 2022），
+    # 当前年放最前面高亮。用户视角：先看今年，再往前翻。
+    # 以前是「±10 年」且把当前年单独提到第一位，渲染成 2026/2006/2016/2036/2046，
+    # 跳着看没有规律，已废弃。
+    quick_years = [y for y in range(year, year - 5, -1) if YEAR_MIN <= y <= YEAR_MAX]
 
     # 当天详情（默认今天，点日期时前端切）
     sel_raw = (handler.query.get("date") or [""])[0]
