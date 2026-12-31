@@ -74,8 +74,13 @@ jobs:
             exit 1
           fi
           echo "✓ 私钥已确认存在，签名将固定为下面的指纹（下次构建应完全一致）："
+          # ⚠️ 指纹行的格式在不同 JDK 版本里不一样：JDK 17 是 `SHA256:`（无连字符），
+          # 老版本是 `SHA-256:`。第一版只 grep "SHA-256:"，JDK 17 上一个都匹配不到，
+          # grep 返回 1 + pipefail → 整个步骤被判失败（但私钥其实导入成功了）。
+          # 两种格式都匹配，并且 `|| true` 兜底 —— 这只是诊断输出，
+          # 不该让构建失败（真正的断言是上面那个 PrivateKeyEntry 检查）。
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
-            | grep -A 1 "SHA-256:" | head -2
+            | grep -E "SHA256:|SHA-256:" | head -2 || true
 
       # GitHub 的 ubuntu-latest 镜像自带 JDK 17 + Android SDK（含 build-tools / platform 35）。
       # Chaquopy 只认 JDK 17，镜像里正好是 17，不需要额外装。
