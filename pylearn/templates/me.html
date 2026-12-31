@@ -8,6 +8,20 @@
 {% block content %}
 <h1 class="lesson-title">我的</h1>
 
+{# ================= 账号区块 =================
+   之前登录页只在 /login 有，全站没有任何入口，用户在 App 里根本找不到
+   （移动端侧边栏还是 display:none）。这里给一个明确的入口，
+   未登录显示「登录 / 注册」，已登录显示用户名 + 退出。
+   #}
+<section class="acct" id="acct" hidden>
+  <div class="acct-badge" id="acct-badge" aria-hidden="true">{{ icon('lock') }}</div>
+  <div class="acct-body">
+    <b class="acct-name" id="acct-name">未登录</b>
+    <span class="acct-sub" id="acct-sub">登录后可在本机保存多份进度</span>
+  </div>
+  <button class="btn btn-ghost acct-btn" id="acct-btn" type="button">登录 / 注册</button>
+</section>
+
 {# ================= 流体形变：胶囊 → 面板 =================
    点右下角胶囊，它「流」成设置面板（尺寸/圆角用 --ease-fluid 连续过渡）。
    不用 FLIP 缩放 —— 缩放会把 999px 的胶囊圆角压成椭圆，形态失真。 #}
@@ -231,6 +245,57 @@
   <p class="prose dim">这是教学沙箱，不是安全沙箱。手机上你的代码和 App 跑在同一个进程里，
     恶意代码理论上可以读取 App 的私有数据 —— 所以请不要运行来历不明的代码。</p>
 </section>
+
+<script>
+/* 账号区块：查登录状态 → 渲染入口。
+
+   之前登录页只在 /login，全站没有入口（移动端侧边栏还是 display:none），
+   用户反馈「登录页在 App 里看不到」。这里给一个明确入口。
+
+   注意：本区块的 hidden 初始为 true —— 查完状态才显示，
+   避免未登录用户先看到「未登录」闪一下。 */
+(function () {
+  'use strict';
+
+  var box = document.getElementById('acct');
+  if (!box) return;
+
+  var badge = document.getElementById('acct-badge');
+  var nameEl = document.getElementById('acct-name');
+  var subEl = document.getElementById('acct-sub');
+  var btn = document.getElementById('acct-btn');
+
+  /* /api/auth/status 的结构是 {logged_in, user:{...}}，
+     user 在 data.user 里 —— 第一版直接读 data.display_name 所以永远显示「已登录」。 */
+  function render(d) {
+    box.hidden = false;
+    var u = d && d.user;
+    if (d && d.logged_in && u) {
+      nameEl.textContent = u.display_name || u.username || '已登录';
+      subEl.textContent = '已登录 · 进度保存在本机账号';
+      badge.textContent = '👤';
+      btn.textContent = '退出登录';
+      btn.onclick = function () {
+        btn.disabled = true;
+        fetch('/api/auth/logout', { method: 'POST' })
+          .then(function () { location.reload(); })
+          .catch(function () { btn.disabled = false; subEl.textContent = '退出失败，请重试'; });
+      };
+    } else {
+      nameEl.textContent = '未登录';
+      subEl.textContent = '登录后可在本机保存多份进度';
+      badge.textContent = '';
+      btn.textContent = '登录 / 注册';
+      btn.onclick = function () { location.href = '/login'; };
+    }
+  }
+
+  fetch('/api/auth/status')
+    .then(function (r) { return r.json(); })
+    .then(function (j) { render(j.data || j); })
+    .catch(function () { render(null); });   // 接口挂了也显示入口
+})();
+</script>
 {% endblock %}
 
 {% block panel %}{% endblock %}
