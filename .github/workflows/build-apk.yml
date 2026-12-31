@@ -59,6 +59,62 @@ jobs:
       - name: 生成 Android 工程
         run: uv run briefcase create android --no-input
 
+      # ⚠️ 关键修复：「下载安装包」下载完成后调不起系统安装器。
+      #
+      # 现象：UI 显示"下载完成，正在调起安装器…"，然后没有任何弹窗。
+      # 根因：Android 8+(API 26) 起，用 Intent.ACTION_VIEW 打开 APK 必须声明
+      #       <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+      #       否则系统直接静默拒绝（不弹窗、不报错给用户）。
+      #
+      # 拆开 v0.0.1.0 的 APK 用 aapt2 验证：
+      #   package=com.maodianmao.pylearn  ✓
+      #   authorities=com.maodianmao.pylearn.fileprovider  ✓（包名没问题）
+      #   uses-permission: 只有 INTERNET / ACCESS_NETWORK_STATE  ✗ 缺 REQUEST_INSTALL_PACKAGES
+      #
+      # 这里在 create 之后、build 之前补进去，并断言 —— 不依赖 briefcase 版本
+      # 是否支持 permissions 配置项（不同小版本行为不一致，踩过坑）。
+      - name: 补 REQUEST_INSTALL_PACKAGES 权限
+        run: |
+          set -euo pipefail
+          MANIFEST=$(find build -path "*app/src/main/AndroidManifest.xml" | head -1)
+          echo "manifest: $MANIFEST"
+          if [ -z "$MANIFEST" ]; then echo "❌ 找不到 AndroidManifest.xml"; exit 1; fi
+
+          if grep -q "REQUEST_INSTALL_PACKAGES" "$MANIFEST"; then
+            echo "✓ 已有该权限，跳过"
+          else
+            # 插到 INTERNET 权限后面（那一行一定存在）
+            sed -i 's|\(<uses-permission android:name="android.permission.INTERNET"/>\)|\1\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>|' "$MANIFEST"
+          fi
+
+          if ! grep -q "REQUEST_INSTALL_PACKAGES" "$MANIFEST"; then
+            echo "❌ 插入失败"; cat "$MANIFEST"; exit 1
+          fi
+          echo "✓ 权限已注入："
+          grep "uses-permission" "$MANIFEST"
+
+      # 双重保险：FileProvider authority 必须和应用包名一致。
+      # 包名不一致时 FileProvider.getUriForFile 会抛
+      # "Couldn't find meta-data for provider with authority ..."，
+      # 表现同样是"下载完了但安装器不弹"。
+      - name: 校验 FileProvider authority
+        run: |
+          set -euo pipefail
+          MANIFEST=$(find build -path "*app/src/main/AndroidManifest.xml" | head -1)
+          BUNDLE=$(grep -m1 '^bundle' pyproject.toml | sed 's/.*= *"\(.*\)"/\1/')
+          APP=$(grep -m1 '^name' pyproject.toml | sed 's/.*= *"\(.*\)"/\1/')
+          EXPECT="${BUNDLE}.${APP}.fileprovider"
+          ACTUAL=$(grep -o 'android:authorities="[^"]*fileprovider"' "$MANIFEST" | sed 's/.*="\(.*\)"/\1/')
+          echo "期望: $EXPECT"
+          echo "实际: $ACTUAL"
+          if [ "$EXPECT" != "$ACTUAL" ]; then
+            echo "❌ authority 不匹配，修正中"
+            sed -i "s|android:authorities=\"$ACTUAL\"|android:authorities=\"$EXPECT\"|" "$MANIFEST"
+            ACTUAL=$(grep -o 'android:authorities="[^"]*fileprovider"' "$MANIFEST" | sed 's/.*="\(.*\)"/\1/')
+          fi
+          [ "$EXPECT" = "$ACTUAL" ] || { echo "❌ 修正失败"; exit 1; }
+          echo "✓ authority 一致"
+
       # 注入 App 图标（Briefcase 的 create 会用自己的默认图标覆盖 res/mipmap-*，
       # 所以必须在 create 之后、build 之前替换。顺序反了会被冲掉）
       - name: 注入 App 图标
