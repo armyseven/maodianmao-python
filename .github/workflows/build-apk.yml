@@ -40,6 +40,16 @@ jobs:
       - name: 安装项目依赖
         run: uv sync --no-dev
 
+      # ⚠️ build_info 必须在 briefcase create **之前**写入。
+      # create 会把 sources（pylearn/）整份拷到 build 目录，之后再改文件
+      # 不会重新拷贝，APK 里的版本号就永远是仓库里那个旧值（曾经显示 0.3.1）。
+      - name: 写入 build_info
+        run: |
+          VER=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          STAMP="${VER}-$(date +%Y%m%d%H%M%S)"
+          printf '"""构建标识（由 CI 在打包前自动写入，不要手改）。"""\n\nBUILD_ID = "%s"\nVERSION = "%s"\n' "$STAMP" "$VER" > pylearn/build_info.py
+          echo "✅ build_id: $STAMP"
+
       # 生成 android 工程（gradle wrapper / AndroidManifest / build.gradle）
       - name: 生成 Android 工程
         run: uv run briefcase create android --no-input

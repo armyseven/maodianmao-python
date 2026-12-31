@@ -23,10 +23,10 @@ from pathlib import Path
 from pylearn import config
 from pylearn.platform import paths
 
-REPO = "armyseven/fanren-python"
+REPO = "armyseven/maodianmao-python"
 API_LATEST = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases"
-USER_AGENT = "PyLearn-Updater/1.0 (+https://github.com/armyseven/fanren-python)"
+USER_AGENT = "Maodianmao-Updater/1.0 (+https://github.com/armyseven/maodianmao-python)"
 TIMEOUT = 8
 CACHE_TTL = 300            # 5 分钟内重复点击不再打 GitHub
 CHUNK = 64 * 1024

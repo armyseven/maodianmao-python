@@ -89,14 +89,20 @@ def test_check_reports_new_version(monkeypatch):
 
 def test_check_no_update_and_cache(monkeypatch):
     calls = []
+    old_tag = "v0.0.0.0"
+
+    # 保护：这个基准必须真的比当前版本旧。
+    # 版本号以后要是改成 1.0.0 / 0.3.2 之类，这里会立刻报出来，
+    # 而不是悄悄变成「永远有更新」的假通过。
+    assert updater.version_tuple(old_tag) < updater.version_tuple(updater.current_version())
 
     def fake(url=None):
         calls.append(url)
-        return _release(tag="v0.0.1")
+        return _release(tag=old_tag)
 
     monkeypatch.setattr(updater, "fetch_json", fake)
     first = updater.check()
-    assert first["ok"] and not first["has_update"]
+    assert first["ok"] and not first["has_update"], first
     updater.check()                     # 命中 5 分钟缓存
     assert len(calls) == 1
     updater.check(force=True)           # 强制刷新
