@@ -18,7 +18,12 @@ jobs:
     timeout-minutes: 45
 
     steps:
+      # fetch-depth: 0 拉全历史 + 所有 tag。
+      # ⚠️ 默认是浅克隆（depth 1），git describe --tags 找不到上一个 tag，
+      # Release 说明会退化成「首个版本」且更新内容为空（实测 v0.0.1.0 就是这样）。
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       # GitHub 的 ubuntu-latest 镜像自带 JDK 17 + Android SDK（含 build-tools / platform 35）。
       # Chaquopy 只认 JDK 17，镜像里正好是 17，不需要额外装。
@@ -127,12 +132,18 @@ jobs:
           {
             echo "## 更新内容"
             echo ""
-            echo "$LOG" | grep -E '^- feat' | sed 's/^- feat(\([^)]*\)): /- **\1**：/; s/^- feat: /- /' || true
-            echo ""
-            echo "$LOG" | grep -E '^- fix' | sed 's/^- fix(\([^)]*\)): /- **\1**：/; s/^- fix: /- /' || true
-            echo ""
-            OTHER=$(echo "$LOG" | grep -vE '^- (feat|fix)' | head -20)
-            if [ -n "$OTHER" ]; then echo "### 其他改动"; echo ""; echo "$OTHER"; fi
+            FEATS=$(echo "$LOG" | grep -E '^- feat' | sed 's/^- feat(\([^)]*\)): /- **\1**：/; s/^- feat: /- /' || true)
+            FIXES=$(echo "$LOG" | grep -E '^- fix' | sed 's/^- fix(\([^)]*\)): /- **\1**：/; s/^- fix: /- /' || true)
+            echo "$FEATS"
+            if [ -n "$FIXES" ]; then echo ""; echo "### 修复"; echo ""; echo "$FIXES"; fi
+            # ⚠️ 整批改动常被压成一条 `release:` 提交，此时 feat/fix 都是空，
+            # 会生成一个只有标题的空白「更新内容」。这种情况直接列全部提交。
+            if [ -z "$FEATS" ] && [ -z "$FIXES" ]; then
+              echo "$LOG"
+            else
+              OTHER=$(echo "$LOG" | grep -vE '^- (feat|fix)' | head -20)
+              if [ -n "$OTHER" ]; then echo ""; echo "### 其他改动"; echo ""; echo "$OTHER"; fi
+            fi
             echo ""
             echo "## 安装"
             echo ""
