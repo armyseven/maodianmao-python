@@ -46,6 +46,7 @@ ROUTES: list[tuple[str, re.Pattern, Callable[..., None]]] = [
     ("GET", re.compile(r"^/api/update/status$"), update_api.status),
     ("POST", re.compile(r"^/api/update/download$"), update_api.download),
     ("POST", re.compile(r"^/api/update/install$"), update_api.install),
+    ("POST", re.compile(r"^/api/update/open-settings$"), update_api.open_settings),
     ("GET", re.compile(r"^/api/progress$"), api.progress_get),
     ("POST", re.compile(r"^/api/progress$"), api.progress_post),
     ("GET", re.compile(r"^/api/settings$"), api.settings_get),

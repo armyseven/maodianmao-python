@@ -903,6 +903,30 @@ function initUpdate() {
     bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   };
   const stopPolling = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+  /* Android 8+ 的「安装未知应用」开关默认关闭。不开的话系统只弹一个
+     只有 Settings 的提示框，用户以为「点了安装没反应」。
+     这里给一个能点的引导：直接跳本 App 的那一页设置（少一次点击）。 */
+  function askInstallPermission(message) {
+    say(message || '需要先允许「安装未知应用」', true);
+    btnDownload.hidden = false;
+    btnDownload.textContent = '去设置开启安装权限';
+    btnDownload.onclick = async () => {
+      btnDownload.disabled = true;
+      try {
+        const r = await post('/api/update/open-settings');
+        if (!r.ok) say(r.error || '无法打开设置页', true);
+        else say('已在设置页，打开「允许来自此来源」后返回，再点一次安装');
+      } catch (_) {
+        say('无法打开设置页，请手动到 设置 → 应用 → 锚点猫 → 安装未知应用 开启', true);
+      } finally {
+        btnDownload.disabled = false;
+        /* 用户从设置页回来还得能再点一次「安装」，所以这里不恢复原文案，
+           保持「去设置」；再次安装成功后会走 normal 分支改回提示。 */
+        btnDownload.hidden = false;
+      }
+    };
+  }
   const post = async (path, payload = {}) => {
     const resp = await fetch(path, {
       method: 'POST',
@@ -971,6 +995,7 @@ function initUpdate() {
           say('下载完成，正在调起安装器…');
           const r = await post('/api/update/install');
           if (r.ok) say('已调起系统安装器，按弹窗提示完成安装即可。');
+          else if (r.need_permission) { askInstallPermission(r.error); }
           else { say(r.error || '安装器没能打开，可去发布页手动下载', true); btnDownload.hidden = false; }
         } else if (st.phase === 'error') {
           stopPolling();

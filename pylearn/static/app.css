@@ -3468,6 +3468,13 @@ html[data-theme="light"] .tabbar {
 
 .tabbar {
   --glass-bg: color-mix(in srgb, #fff 8%, transparent);
+  /* ⚠️ 这条不能省。`left/right/bottom` 只对定位元素生效，
+     如果 tabbar 是 static（普通文档流），下面三个值会被完全忽略，
+     Tab 栏就被推到内容末尾、屏幕上根本看不到（实测 0.0.1.1 就是这样：
+     底部只剩一条极淡的线）。
+     而且这个块里没有 position 声明的话，桌面端 1662 行的
+     `.tabbar { display: none }` 之外唯一能给它定位的地方就没了。 */
+  position: fixed;
   -webkit-backdrop-filter: blur(20px) saturate(var(--glass-sat));
   backdrop-filter: blur(20px) saturate(var(--glass-sat));
   /* iOS 26 的 Tab 栏是**悬浮**的玻璃胶囊，不是通栏贴底 + 发丝线。

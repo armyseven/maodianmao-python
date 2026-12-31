@@ -190,15 +190,19 @@ jobs:
             echo ""
             FEATS=$(echo "$LOG" | grep -E '^- feat' | sed 's/^- feat(\([^)]*\)): /- **\1**：/; s/^- feat: /- /' || true)
             FIXES=$(echo "$LOG" | grep -E '^- fix' | sed 's/^- fix(\([^)]*\)): /- **\1**：/; s/^- fix: /- /' || true)
-            echo "$FEATS"
-            if [ -n "$FIXES" ]; then echo ""; echo "### 修复"; echo ""; echo "$FIXES"; fi
+            # ⚠️ 只在「确实有内容」时才输出标题和空行。
+            # 原来无条件 `echo ""` + `echo "### 修复"`，没有 feat 时在
+            # 「## 更新内容」下面留了 3 个空行，页面上看着像坏掉了。
+            if [ -n "$FEATS" ]; then echo "### 新功能"; echo ""; echo "$FEATS"; echo ""; fi
+            if [ -n "$FIXES" ]; then echo "### 修复"; echo ""; echo "$FIXES"; echo ""; fi
             # ⚠️ 整批改动常被压成一条 `release:` 提交，此时 feat/fix 都是空，
             # 会生成一个只有标题的空白「更新内容」。这种情况直接列全部提交。
             if [ -z "$FEATS" ] && [ -z "$FIXES" ]; then
               echo "$LOG"
+              echo ""
             else
               OTHER=$(echo "$LOG" | grep -vE '^- (feat|fix)' | head -20)
-              if [ -n "$OTHER" ]; then echo ""; echo "### 其他改动"; echo ""; echo "$OTHER"; fi
+              if [ -n "$OTHER" ]; then echo "### 其他改动"; echo ""; echo "$OTHER"; echo ""; fi
             fi
             echo ""
             echo "## 安装"

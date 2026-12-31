@@ -306,11 +306,32 @@ def install(path: str | None = None) -> dict:
     if phase != "ready" or not target or not Path(target).is_file():
         return {"ok": False, "error": "安装包还没下载好"}
     try:
-        from pylearn.android_bridge.native import install_apk
-        ok = install_apk(target)
+        from pylearn.android_bridge import native as _native
+        # 「安装未知应用」开关默认关闭。不先查就往下走，系统只会弹一个
+        # 只有 Settings 按钮的提示框，用户以为「点了安装没反应」。
+        granted = _native.can_install_packages()
+        if granted is False:
+            return {
+                "ok": False,
+                "need_permission": True,
+                "error": "需要先允许「安装未知应用」，点下面的按钮去设置页打开",
+            }
+        ok = _native.install_apk(target)
         return {"ok": bool(ok), "error": "" if ok else "无法调起安装器，请到发布页手动下载"}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": f"无法调起安装器：{exc}"}
+
+
+def open_install_settings() -> dict:
+    """打开「安装未知应用」设置页（给前端「去设置」按钮用）。"""
+    if not config.is_android():
+        return {"ok": False, "error": "桌面版不需要这个设置"}
+    try:
+        from pylearn.android_bridge.native import open_install_settings as _open
+        ok = _open()
+        return {"ok": bool(ok), "error": "" if ok else "无法打开设置页"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"无法打开设置页：{exc}"}
 
 
 def reset() -> None:

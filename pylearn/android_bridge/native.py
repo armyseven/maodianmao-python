@@ -80,6 +80,67 @@ def update_apk_dir() -> Path:
     return shared
 
 
+def can_install_packages() -> bool | None:
+    """是否有「安装未知应用」授权。None = 非 Android 环境。
+
+    ⚠️ 这是 Android 8+(API 26) 的**第二层**限制，和 APK 里声明
+    REQUEST_INSTALL_PACKAGES 是两件事：
+      · 声明权限   → 让本 App 有资格去请求这个开关（构建期）
+      · 用户开开关 → 每个 App 默认关闭，必须用户手动打开一次（运行期）
+
+    不开的话系统弹的是「Permission required / Allow from this source」，
+    那个界面**没有安装按钮**，只有 Settings。实测表现就是
+    「下载完了，弹一下又没了，装不上」。
+    """
+    try:
+        from android.os import Build
+        activity = _activity()
+        if activity is None:
+            return None
+        if Build.VERSION.SDK_INT < 26:
+            return True          # API 26 以下没有这个开关
+        pm = activity.getPackageManager()
+        return bool(pm.canRequestPackageInstalls())
+    except Exception as exc:  # noqa: BLE001 —— 查不到就当已授权，让下一步去报错
+        print(f"[android] 无法查询安装授权：{exc}")
+        return True
+
+
+def open_install_settings() -> bool:
+    """跳到本 App 的「安装未知应用」设置页，让用户自己开开关。
+
+    用 ACTION_MANAGE_UNKNOWN_APP_SOURCES + `package:<包名>`，
+    这样打开的是**本 App 的那一页**，而不是列表页（少一次点击）。
+    """
+    from android.content import Intent
+    from android.net import Uri
+    from android.provider import Settings
+    from java import dynamic_proxy
+    from java.lang import Runnable
+
+    activity = _activity()
+    if activity is None:
+        return False
+    try:
+        pkg = str(activity.getPackageName())
+        intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse(f"package:{pkg}"))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        class _SettingsRunnable(dynamic_proxy(Runnable)):
+            def run(self):
+                try:
+                    activity.startActivity(intent)
+                except Exception as exc:  # noqa: BLE001
+                    toast(f"无法打开设置：{exc}")
+
+        activity.runOnUiThread(_SettingsRunnable())
+        return True
+    except Exception as exc:  # noqa: BLE001
+        toast(f"无法打开设置：{exc}")
+        return False
+
+
 def install_apk(apk_path: str) -> bool:
     """调起系统安装器安装已下载的 APK。
 
