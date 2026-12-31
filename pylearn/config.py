@@ -20,7 +20,11 @@ COLUMN_NAME = "Python 修仙编程"
 COLUMN_SUBTITLE = "十重境界，从第一个 print 到能独立写 200 行小项目。"
 
 HOST = "127.0.0.1"
-PORT = 8770
+# ⚠️ 必须和旧 PyLearn（com.pylearn.pylearn）的 8770 错开。
+# 两个 App 同时装到手机时，如果都用 8770，后启动的那个 WebView 会去连
+# 对方已经占住的端口 —— 表现是「明明装了新包，界面上却是旧 App 的内容」。
+# 8780 是「锚点猫」专用端口。
+PORT = 8780
 
 #: 代码执行超时（秒）
 RUN_TIMEOUT = 10.0
