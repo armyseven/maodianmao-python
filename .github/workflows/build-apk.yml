@@ -25,6 +25,42 @@ jobs:
         with:
           fetch-depth: 0
 
+      # ⚠️ 固定 debug 签名密钥 —— 不配这个，每次 CI 构建的签名都不一样。
+      #
+      # Gradle 的 debug 构建需要 ~/.android/debug.keystore；CI runner 是干净环境，
+      # 这个文件不存在时 **Gradle 会自己生成一份新的** → 每个 Release 签名都不同。
+      #
+      # 后果：手机上已装 0.0.1.1（签名 A），点「检测更新」下到 0.0.1.3（签名 B），
+      # 系统直接拒装：
+      #   INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match newer version
+      # 只能卸载重装，进度/笔记/打卡/登录状态全丢。
+      #
+      # 密钥是 openssl 生成的 PKCS12（存 GitHub Secret DEBUG_KEYSTORE_BASE64），
+      # 这里用 JDK 自带的 keytool 转成 JKS 放到 Gradle 默认会读的路径，
+      # 所以不需要改 build.gradle。
+      - name: 写入固定的 debug 签名密钥
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEBUG_KEYSTORE_BASE64:-}" ]; then
+            echo "❌ 缺少 secret DEBUG_KEYSTORE_BASE64"
+            echo "   生成方法：openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 10950 -subj '/CN=Android Debug,O=Android,C=US'"
+            echo "            openssl pkcs12 -export -inkey k.pem -in c.pem -out debug.p12 -name androiddebugkey -passout pass:android"
+            echo "            base64 -w0 debug.p12 | gh secret set DEBUG_KEYSTORE_BASE64"
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > /tmp/debug.p12
+          keytool -importkeystore \
+            -srckeystore /tmp/debug.p12 -srcstoretype PKCS12 -srcstorepass android \
+            -destkeystore "$HOME/.android/debug.keystore" -deststoretype JKS \
+            -deststorepass android -destkeypass android -noprompt 2>&1 | tail -2
+          rm -f /tmp/debug.p12
+          echo "✓ 密钥已就位："
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
+            | grep -E "Keystore type|SHA256:" | head -2
+
       # GitHub 的 ubuntu-latest 镜像自带 JDK 17 + Android SDK（含 build-tools / platform 35）。
       # Chaquopy 只认 JDK 17，镜像里正好是 17，不需要额外装。
       - name: 确认 JDK / Android SDK

@@ -150,12 +150,17 @@ def logout(handler) -> None:
 
 
 def me(handler) -> None:
-    """GET /api/auth/me"""
+    """GET /api/auth/me
+
+    ⚠️ 结构必须和 /api/auth/status 一致：user 放在 `data.user` 里。
+    原来这里直接 `{"data": user}`，两个接口层级不同，前端读一次踩一次坑
+    （第一版账号区块读 data.display_name 永远拿不到，就是因为这个）。
+    """
     user = current_user(handler)
     if not user:
         handler.send_json({"ok": False, "error": "未登录"}, 401)
         return
-    handler.send_json({"ok": True, "data": user})
+    handler.send_json({"ok": True, "data": {"logged_in": True, "user": user}})
 
 
 def change_password(handler) -> None:
