@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block title %}刷题 · {{ app_name }}{% endblock %}
 {% block status_lesson %}刷题{% endblock %}
 
@@ -11,7 +12,7 @@
       <a class="tree-lesson {% if s.key == current_subject %}is-current{% endif %}"
          href="/practice?subject={{ s.key }}">
         <span class="tree-dot" aria-hidden="true"></span>
-        <span class="tree-lesson-title">{{ s.icon }} {{ s.name }}</span>
+        <span class="tree-lesson-title">{{ icon('sub-' ~ s.key) }} {{ s.name }}</span>
       </a>
     </li>
     {% endfor %}
@@ -29,7 +30,7 @@
     {% for s in subjects_list %}
     <a class="subject-card {% if s.key == current_subject %}is-current{% endif %}" data-se=".subject-card"
        href="/practice?subject={{ s.key }}">
-      <span class="subject-icon" aria-hidden="true">{{ s.icon }}</span>
+      <span class="subject-icon" aria-hidden="true">{{ icon('sub-' ~ s.key) }}</span>
       <span class="subject-name">{{ s.name }}</span>
       <span class="subject-count">{{ s.total }} 题</span>
       <span class="subject-sub">{{ s.subtitle }}</span>

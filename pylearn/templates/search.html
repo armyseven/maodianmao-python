@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block title %}搜索 · {{ app_name }}{% endblock %}
 {% block status_lesson %}搜索{% endblock %}
 
@@ -17,7 +18,7 @@
       <a class="tree-lesson {% if s.key == search_subject %}is-current{% endif %}"
          href="/search?subject={{ s.key }}">
         <span class="tree-dot" aria-hidden="true"></span>
-        <span class="tree-lesson-title">{{ s.icon }} {{ s.name }}</span>
+        <span class="tree-lesson-title">{{ icon('sub-' ~ s.key) }} {{ s.name }}</span>
       </a>
     </li>
     {% endfor %}

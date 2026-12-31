@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block title %}{{ note.title }} · 笔记{% endblock %}
 {% block status_lesson %}笔记{% endblock %}
 
@@ -44,7 +45,7 @@
   <button type="button" class="md-btn" data-md="3" title="斜体 (Ctrl+I)" aria-label="斜体"><em>斜体</em></button>
   <button type="button" class="md-btn" data-md="4" title="行内代码" aria-label="行内代码"><code>码</code></button>
   <button type="button" class="md-btn" data-md="5" title="无序列表" aria-label="无序列表">• 列表</button>
-  <button type="button" class="md-btn" data-md="6" title="引用" aria-label="引用">❝ 引用</button>
+  <button type="button" class="md-btn" data-md="6" title="引用" data-icon="quote" data-icon="quote" data-icon="quote" aria-label="引用">{{ icon('quote') }} 引用</button>
   <button type="button" class="md-btn" data-md="7" title="插入链接" aria-label="插入链接">链接</button>
 </div>
 

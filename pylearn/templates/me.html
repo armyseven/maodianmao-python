@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% block title %}我的 · {{ app_name }}{% endblock %}
 {% block status_lesson %}我的{% endblock %}
 
@@ -46,15 +47,15 @@
     <p class="muted">上下拖动这个抽屉试试：松手时按滑动速度自动吸附到最近的锚点。
       拖过边界会有橡皮筋阻尼。</p>
     <ul class="sheet-list stagger">
-      <li class="sheet-item"><a href="/checkin">📅 今日打卡</a></li>
-      <li class="sheet-item"><a href="/calendar">🗓 万年历</a></li>
-      <li class="sheet-item"><a href="/reminder">🔔 提醒事项</a></li>
-      <li class="sheet-item"><a href="/insights">📊 学情分析</a></li>
-      <li class="sheet-item"><a href="/notes">📝 我的笔记</a></li>
-      <li class="sheet-item"><a href="/web">🌐 在线教程</a></li>
-      <li class="sheet-item"><a href="/search">🔍 全站搜索</a></li>
-      <li class="sheet-item"><a href="/console">💻 代码控制台</a></li>
-      <li class="sheet-item"><a href="/report">📊 学习报告</a></li>
+      <li class="sheet-item"><a href="/checkin">{{ icon('checkin') }} 今日打卡</a></li>
+      <li class="sheet-item"><a href="/calendar">{{ icon('calendar') }} 万年历</a></li>
+      <li class="sheet-item"><a href="/reminder">{{ icon('reminder') }} 提醒事项</a></li>
+      <li class="sheet-item"><a href="/insights">{{ icon('insights') }} 学情分析</a></li>
+      <li class="sheet-item"><a href="/notes">{{ icon('notes') }} 我的笔记</a></li>
+      <li class="sheet-item"><a href="/web">{{ icon('web') }} 在线教程</a></li>
+      <li class="sheet-item"><a href="/search">{{ icon('search') }} 全站搜索</a></li>
+      <li class="sheet-item"><a href="/console">{{ icon('console') }} 代码控制台</a></li>
+      <li class="sheet-item"><a href="/report">{{ icon('report') }} 学习报告</a></li>
     </ul>
   </div>
 </div>

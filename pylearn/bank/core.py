@@ -22,7 +22,109 @@ from functools import lru_cache
 from typing import Callable
 
 #: 每个阶段固定题量。10 个阶段 = 64000 道。
+#: ⚠️ 这是「目标值」，只用于按比例分配学习路径，不再用于声明题量。
 TARGET_PER_STAGE = 6400
+
+#: 每个题型真实可出的唯一题数（离线实测）。
+#: py 的生成器靠 rng 随机采样，参数空间远小于 TARGET_PER_STAGE，
+#: 实测 stage 7 只有 39 道唯一题、stage 6 只有 207 道。
+REAL_CAP: dict[int, dict[str, int]] = {
+    1: {
+        "print_hello": 8, "print_numbers": 138, "print_multi": 147,
+        "comment": 3, "print_keyword": 4, "var_value": 275,
+        "var_reassign": 114, "var_swap": 9, "arith_div": 259,
+        "arith_priority": 180, "arith_int_float": 20, "float_round": 180,
+        "type_of": 8, "type_convert": 201, "str_concat_number": 8,
+        "bool_truthy": 8, "fstring": 164, "none_check": 1,
+        "str_number_format": 174,
+    },
+    2: {
+        "slice_index": 93, "slice_range": 103, "slice_step": 14,
+        "str_upper_lower": 14, "str_strip": 14, "str_split": 164,
+        "str_join": 126, "str_find": 23, "str_replace": 9,
+        "str_len": 22, "str_format_percent": 67, "list_append": 177,
+        "list_index": 139, "list_len_sum": 139, "list_sort": 193,
+        "list_remove_if": 129, "dict_get": 150, "dict_items": 181,
+        "dict_keys_count": 1, "set_dedupe": 167, "set_ops": 98,
+        "tuple_unpack": 66, "mutable_vs_immutable": 1, "list_vs_tuple": 1,
+        "list_comprehension_basic": 7, "list_slice_copy": 1, "debug_list_mutate": 134,
+        "debug_dict_keyerror": 8,
+    },
+    3: {
+        "if_else_value": 146, "if_multi_branch": 59, "if_truthy_container": 75,
+        "for_range_sum": 46, "for_enumerate": 102, "for_zip": 256,
+        "for_break": 78, "while_countdown": 13, "while_infinite_guard": 1,
+        "loop_continue": 191, "nested_loop_triangle": 4, "list_comp_filter": 260,
+        "dict_comp": 4, "match_case": 2, "debug_off_by_one": 6,
+        "debug_infinite_loop": 6, "debug_for_else": 253,
+    },
+    4: {
+        "def_return": 319, "default_param": 6, "default_mutable_trap": 1,
+        "args_kwargs": 290, "scope_global": 41, "scope_local_shadow": 1,
+        "recursion_factorial": 8, "recursion_fib": 11, "lambda_basic": 202,
+        "lambda_sorted_key": 282, "decorator_basic": 1, "closure_counter": 1,
+        "debug_return_none": 197, "debug_param_order": 1, "star_args_unpack": 218,
+    },
+    5: {
+        "gen_yield": 6, "gen_expression": 16, "gen_vs_list": 1,
+        "counter_most_common": 205, "defaultdict_group": 220, "deque_usage": 1,
+        "json_dumps": 144, "json_loads": 82, "json_vs_eval": 1,
+        "file_read_lines": 1, "file_write": 1, "with_statement": 1,
+        "encoding_utf8": 1, "try_except_valueerror": 1, "try_finally": 1,
+        "except_tuple": 1, "custom_exception": 1, "sorted_by_abs": 165,
+        "itertools_chain": 137, "debug_generator_return": 4, "debug_unclosed_file": 1,
+    },
+    6: {
+        "class_init": 6, "self_meaning": 1, "class_method_vs_static": 1,
+        "inheritance_super": 1, "polymorphism": 1, "dunder_str": 1,
+        "dunder_repr": 1, "dunder_len": 176, "property_decorator": 1,
+        "dataclass_fields": 1, "dataclass_default": 1, "isinstance_check": 1,
+        "method_resolution": 1, "abstract_base": 1, "debug_init_typo": 1,
+        "debug_self_missing": 1, "staticmethod_in_class": 11,
+    },
+    7: {
+        "import_alias": 1, "from_import": 19, "main_guard": 1,
+        "dunder_name_import": 1, "type_hint": 1, "type_hint_return": 1,
+        "type_hint_optional": 1, "logging_levels": 1, "logging_config": 1,
+        "unittest_assert": 1, "pytest_raises": 1, "pathlib_usage": 1,
+        "pathlib_exists": 1, "virtualenv_purpose": 1, "pyproject_deps": 1,
+        "req_pin": 1, "git_ignore": 1, "docstring": 1,
+        "dir_and_help": 1, "debug_missing_import": 1, "debug_relative_import": 1,
+    },
+    8: {
+        "iter_protocol": 203, "stopiteration": 1, "context_manager": 1,
+        "contextlib": 1, "decorator_functools_wraps": 1, "decorator_retry": 1,
+        "threading_vs_multiprocessing": 1, "gil": 1, "asyncio_await": 1,
+        "asyncio_gather": 1, "lru_cache": 1, "timeit_usage": 1,
+        "collections_namedtuple": 1, "heapq_topk": 175, "bisect_usage": 1,
+        "re_basic": 3, "re_sub": 1, "deepcopy_vs_copy": 1,
+        "dataclass_frozen": 1, "debug_mutable_default_arg": 1, "debug_thread_unsafe": 1,
+    },
+    9: {
+        "guess_logic": 215, "guess_count": 69, "guess_input_convert": 1,
+        "guess_debug": 118, "todo_add": 126, "todo_done_mark": 94,
+        "todo_filter_pending": 124, "todo_debug_duplicate": 1, "contact_dict": 167,
+        "contact_search": 189, "contact_fuzzy": 1, "contact_phone_validate": 1,
+        "contact_sort_by_name": 115, "wordfreq_count": 3, "wordfreq_normalize": 1,
+        "wordfreq_sort": 1, "wordfreq_debug_punct": 1, "csv_reader": 143,
+        "csv_dictreader": 143, "csv_skip_bad": 1, "csv_write": 1,
+        "csv_debug_header": 1, "weather_dict": 130, "weather_avg": 128,
+        "weather_classify": 48, "weather_degrade": 1, "weather_json_parse": 105,
+        "weather_debug_loop": 1,
+    },
+    10: {
+        "walrus": 10, "walrus_if": 4, "dict_merge": 81,
+        "dict_merge_conflict": 1, "match_literal": 3, "match_guard": 101,
+        "match_class": 1, "match_star": 1, "except_star": 1,
+        "exception_group": 1, "tomllib": 1, "fstring_nested_quote": 6,
+        "fstring_debug": 1, "typing_self": 1, "generic_syntax": 1,
+        "perf_improvements": 1, "str_removeprefix": 1, "zoneinfo": 1,
+        "debug_walrus_scope": 1, "debug_dict_merge_inplace": 1,
+    },
+}
+
+#: 真实总量（各章真实容量之和），供首页/科目卡显示。
+REAL_TOTAL = sum(sum(v.values()) for v in REAL_CAP.values())
 SALT = "pylearn.bank.v1"
 
 _STAGE_MODULES = tuple(f"gen_stage{n:02d}" for n in range(1, 11))
@@ -201,9 +303,19 @@ def families() -> tuple[Family, ...]:
 
 
 def _raw_counts(stage: int) -> dict[str, int]:
+    """该阶段每个题型的**真实**出题量。
+
+    ⚠️ 原来按 TARGET_PER_STAGE=6400 按权重均摊，是虚标：
+    py 的生成器靠 rng 随机采样，每个题型的参数空间远小于 6400。
+    实测 stage 7 只有 39 道唯一题、stage 6 只有 207 道。
+    按真实容量出题后不会重复撞题，界面上的题量也是真的。
+    """
     fams = [f for f in families() if f.stage == stage]
     if not fams:
         return {}
+    real = REAL_CAP.get(stage)
+    if real:
+        return {f.slug: real[f.slug] for f in fams if f.slug in real}
     weight_sum = sum(f.weight for f in fams)
     counts = {f.slug: max(1, round(TARGET_PER_STAGE * f.weight / weight_sum)) for f in fams}
 
@@ -321,16 +433,25 @@ def get(qid: str) -> dict:
 
 def sample(stage: int, n: int, topic: str | None = None,
            seed: int | str | None = None) -> list[dict]:
-    """随机抽 n 道题。topic 给定时只从该主题抽。"""
+    """随机抽 n 道题。topic 给定时只从该主题抽。
+
+    ⚠️ 用 `rng.sample`（无放回）而不是 `rng.choice` 循环：
+    后者每抽一次都独立随机，抽 n 道必然出现同题号重复
+    （生日悖论：n=容量 时约 63% 会撞）。现在保证题号不重复，
+    剩余的少量内容相似度来自「不同 idx 映射到同一内容」，
+    那是生成器的参数空间问题，不是抽样问题。
+    """
     rng = random.Random(seed if seed is not None else f"draw|{stage}|{topic}")
     if topic:
         n_slots = counts(stage).get(topic, 0)
         if not n_slots:
             raise BankError(f"阶段 {stage} 没有主题 {topic}")
-        picks = [f"B{stage}.{topic}.{rng.randrange(n_slots)}" for _ in range(n)]
+        k = min(n, n_slots)
+        picks = [f"B{stage}.{topic}.{i:04d}" for i in rng.sample(range(n_slots), k)]
     else:
         pool = _ids(stage)
-        picks = [rng.choice(pool) for _ in range(n)]
+        k = min(n, len(pool))
+        picks = rng.sample(pool, k)
     return [get(qid) for qid in picks]
 
 

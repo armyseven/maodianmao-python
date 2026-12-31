@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {# 提醒页。全部走表单 POST + 303，不用 JS —— 和万年历同一套做法。
    「打开 App 弹到期提醒」的逻辑不在这一页，在 index.html 的顶部横幅。 #}
 {% block title %}提醒 · {{ app_name }}{% endblock %}
@@ -9,9 +10,9 @@
   <p class="sidebar-sub">到点弹出来，关掉就消失</p>
 </div>
 <nav class="sidebar-links">
-  <a href="/reminder">🔔 提醒事项</a>
-  <a href="/insights">📊 薄弱点分析</a>
-  <a href="/calendar">🗓 万年历</a>
+  <a href="/reminder">{{ icon('reminder') }} 提醒事项</a>
+  <a href="/insights">{{ icon('insights') }} 薄弱点分析</a>
+  <a href="/calendar">{{ icon('calendar') }} 万年历</a>
 </nav>
 {% endblock %}
 

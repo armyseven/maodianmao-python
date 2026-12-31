@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}登录 · {{ app_name }}{% endblock %}
+{% block status_lesson %}登录{% endblock %}
+
+{# 登录页没有侧边栏，整屏居中 —— 手机上就是一张竖排的玻璃卡 #}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+{# 登录页不该被「今天有 N 件事」的提醒面板挡住 —— 那是首页的东西，
+   出现在登录页会让用户以为登录页坏了。这里把它整体隐藏。 #}
+<style>
+  .due-banner, .due-banner-wrap, #due-banner { display: none !important; }
+</style>
+<style>
+/* =====================================================================
+   Liquid Glass 登录页
+   材质三层：tint + backdrop-filter / rim(inset) / shadow。
+   光源统一 135°，动效用 --spring（带过冲）。
+   见 skill: liquid-glass-homepage
+   ===================================================================== */
+.auth-page{
+  --auth-spring: cubic-bezier(.34,1.56,.64,1);
+  max-width: 420px;
+  margin: 8vh auto 40px;
+  padding: 0 20px;
+}
+@media (min-width: 720px){ .auth-page{ margin-top: 12vh; } }
+
+/* 玻璃卡 */
+.auth-card{
+  position: relative;
+  padding: 28px 24px;
+  border-radius: 26px;
+  background: rgba(255,255,255,.07);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.26),
+    inset 0 0 0 1px rgba(255,255,255,.11),
+    0 18px 48px rgba(0,0,0,.34);
+  isolation: isolate;
+}
+/* 斜向高光（光源 135°） */
+.auth-card::before{
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 42%, transparent 100%);
+  pointer-events:none; z-index:0;
+}
+.auth-card > *{ position:relative; z-index:1; }
+[data-theme="light"] .auth-card{
+  background: rgba(255,255,255,.66);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 0 0 1px rgba(255,255,255,.6),
+    0 18px 44px rgba(0,0,0,.12);
+}
+
+/* ---- 品牌区 ---- */
+.auth-brand{ text-align:center; margin-bottom: 22px; }
+.auth-logo{
+  width: 62px; height: 62px; margin: 0 auto 12px;
+  border-radius: 19px; display:grid; place-items:center;
+  font-size: 30px;
+  background: linear-gradient(140deg, #ffb347, #ff7a59);
+  box-shadow: 0 8px 24px rgba(255,122,89,.38), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.auth-brand h1{ margin:0 0 4px; font-size: 22px; font-weight: 700; letter-spacing:-.2px; }
+.auth-brand p{ margin:0; font-size: 12.5px; color: var(--text-3); }
+
+/* ---- 切换（登录/注册） ---- */
+.auth-tabs{
+  display:flex; gap:4px; padding:4px; margin-bottom:20px;
+  border-radius: 999px; background: rgba(255,255,255,.06);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+[data-theme="light"] .auth-tabs{ background: rgba(0,0,0,.05); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.auth-tab{
+  flex:1; border:0; background:none; color: var(--text-3);
+  font: inherit; font-size: 13px; font-weight: 600;
+  padding: 9px 0; border-radius: 999px; cursor:pointer;
+  transition: color .2s ease, transform var(--auth-spring) .38s, background .2s ease;
+}
+.auth-tab[aria-selected="true"]{
+  color: var(--text-1);
+  background: rgba(255,255,255,.14);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 10px rgba(0,0,0,.16);
+}
+.auth-tab:active{ transform: scale(.97); }
+
+/* ---- 表单 ---- */
+.field{ margin-bottom: 14px; }
+.field label{
+  display:block; margin-bottom:6px;
+  font-size: 12px; font-weight: 600; color: var(--text-2);
+  letter-spacing: .2px;
+}
+.input-wrap{ position: relative; }
+.field input{
+  width:100%; box-sizing:border-box;
+  height: 46px; padding: 0 42px 0 14px;
+  border: 0; border-radius: 14px;
+  background: rgba(255,255,255,.055);
+  color: var(--text-1);
+  font: inherit; font-size: 14.5px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+  transition: box-shadow .2s ease, background .2s ease;
+}
+[data-theme="light"] .field input{ background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px rgba(0,0,0,.07); color:#12141a; }
+.field input:focus{
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px rgba(90,200,250,.14);
+}
+.field input::placeholder{ color: var(--text-3); }
+.eye{
+  position:absolute; right:6px; top:50%; transform: translateY(-50%);
+  width:34px; height:34px; border:0; border-radius:10px;
+  background:none; color: var(--text-3); cursor:pointer; font-size:15px;
+}
+.eye:active{ transform: translateY(-50%) scale(.92); }
+
+/* ---- 强度条 ---- */
+.strength{ margin: 10px 0 4px; }
+.bars{ display:flex; gap:5px; }
+.bar{
+  flex:1; height:4px; border-radius:999px;
+  background: rgba(255,255,255,.12);
+  transition: background .25s ease;
+}
+[data-theme="light"] .bar{ background: rgba(0,0,0,.08); }
+.bar.on-0{ background:#e5484d; }
+.bar.on-1{ background:#f5a623; }
+.bar.on-2{ background:#f7d046; }
+.bar.on-3{ background:#5ec269; }
+.bar.on-4{ background:#2f9e5b; }
+.strength-text{ display:flex; justify-content:space-between; margin-top:6px; font-size:11.5px; color: var(--text-3); }
+.strength-text b{ font-weight:600; }
+.rules{ margin: 8px 0 0; padding:0; list-style:none; font-size:11.5px; color: var(--text-3); }
+.rules li{ display:flex; align-items:center; gap:6px; margin-bottom:3px; transition: color .2s; }
+.rules li::before{ content:"○"; font-size:9px; opacity:.7; }
+.rules li.ok{ color: #5ec269; }
+.rules li.ok::before{ content:"✓"; font-size:10px; }
+
+/* ---- 主按钮（玻璃按钮） ---- */
+.auth-submit{
+  width:100%; height: 48px; margin-top: 8px;
+  border:0; border-radius: 999px;
+  background: linear-gradient(140deg, #ffb347, #ff7a59);
+  color:#1a0f08; font: inherit; font-size:15px; font-weight:700;
+  cursor:pointer;
+  box-shadow: 0 8px 24px rgba(255,122,89,.32), inset 0 1px 0 rgba(255,255,255,.45);
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease, opacity .2s;
+}
+.auth-submit:active{ transform: scale(.97); box-shadow: 0 4px 14px rgba(255,122,89,.3); }
+.auth-submit:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+
+/* ---- 提示 ---- */
+.auth-msg{
+  margin-top: 14px; padding: 11px 13px;
+  border-radius: 12px; font-size: 12.5px; line-height:1.5;
+  display:none;
+}
+.auth-msg.show{ display:block; }
+.auth-msg.err{ background: rgba(229,72,77,.14); color:#ffb3b5; box-shadow: inset 0 0 0 1px rgba(229,72,77,.3); }
+.auth-msg.ok{ background: rgba(94,194,105,.14); color:#a8e6b0; box-shadow: inset 0 0 0 1px rgba(94,194,105,.3); }
+[data-theme="light"] .auth-msg.err{ color:#a8232a; background: rgba(229,72,77,.1); }
+[data-theme="light"] .auth-msg.ok{ color:#1e6b35; background: rgba(94,194,105,.12); }
+
+/* ---- 底部信息 ---- */
+.auth-foot{ margin-top:18px; text-align:center; font-size:11.5px; color: var(--text-3); line-height:1.7; }
+.auth-foot code{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+
+/* ---- 减少动态 ---- */
+@media (prefers-reduced-motion: reduce){
+  .auth-card, .auth-tab, .auth-submit, .bar, .rules li{ transition:none !important; animation:none !important; }
+}
+</style>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-brand">
+      <div class="auth-logo">{{ icon('cat') }}</div>
+      <h1>{{ app_name }}</h1>
+      <p>登录后同步你的刷题进度</p>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab" id="tab-login" role="tab" aria-selected="true" type="button">登录</button>
+      <button class="auth-tab" id="tab-register" role="tab" aria-selected="false" type="button">注册</button>
+    </div>
+
+    <form id="auth-form" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" type="text" required
+               autocomplete="username" placeholder="3-24 位，字母/数字/_-"
+               minlength="3" maxlength="24" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <div class="input-wrap">
+          <input id="password" name="password" type="password" required
+                 autocomplete="current-password" placeholder="至少 {{ min_length }} 位">
+          <button class="eye" id="eye" type="button" aria-label="显示密码"><span class="eye-on">{{ icon('eye') }}</span><span class="eye-off">{{ icon('eye-off') }}</span></button>
+        </div>
+
+        {# 注册时才显示强度反馈 #}
+        <div class="strength" id="strength" hidden>
+          <div class="bars" id="bars">
+            <div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div>
+          </div>
+          <div class="strength-text">
+            <span id="strength-level">—</span>
+            <span id="strength-hint"></span>
+          </div>
+          <ul class="rules" id="rules">
+            <li data-rule="len">至少 {{ min_length }} 位</li>
+            <li data-rule="lower">含小写字母</li>
+            <li data-rule="upper">含大写字母</li>
+            <li data-rule="digit">含数字</li>
+            <li data-rule="sym">含特殊字符</li>
+            <li data-rule="common">不是常见弱密码</li>
+            <li data-rule="seq">无连续序列</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="field" id="display-field" hidden>
+        <label for="display">昵称（可选）</label>
+        <input id="display" name="display" type="text" placeholder="不填就用用户名"
+               maxlength="24" autocomplete="nickname">
+      </div>
+
+      <button class="auth-submit" id="submit" type="submit">登录</button>
+    </form>
+
+    <div class="auth-msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="auth-foot">
+      连续输错 <b>{{ max_failed }}</b> 次会锁定 5 分钟<br>
+      关闭 App 超过 <b>5 分钟</b>需重新登录<br>
+      密码在本机用 <code>PBKDF2-SHA256</code> 加盐哈希保存，<br>
+      任何情况下都不存明文
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MIN_LEN = {{ min_length }};
+
+  var tabLogin = document.getElementById('tab-login');
+  var tabReg = document.getElementById('tab-register');
+  var form = document.getElementById('auth-form');
+  var submit = document.getElementById('submit');
+  var msg = document.getElementById('msg');
+  var username = document.getElementById('username');
+  var password = document.getElementById('password');
+  var display = document.getElementById('display');
+  var displayField = document.getElementById('display-field');
+  var strength = document.getElementById('strength');
+  var bars = [].slice.call(document.querySelectorAll('#bars .bar'));
+  var levelEl = document.getElementById('strength-level');
+  var hintEl = document.getElementById('strength-hint');
+  var rulesEl = document.getElementById('rules');
+  var eye = document.getElementById('eye');
+
+  var mode = 'login';
+
+  function setMode(next) {
+    mode = next;
+    var reg = next === 'register';
+    tabLogin.setAttribute('aria-selected', String(!reg));
+    tabReg.setAttribute('aria-selected', String(reg));
+    submit.textContent = reg ? '创建账号' : '登录';
+    strength.hidden = !reg;
+    displayField.hidden = !reg;
+    password.autocomplete = reg ? 'new-password' : 'current-password';
+    hideMsg();
+    if (reg) checkStrength();
+  }
+  tabLogin.onclick = function () { setMode('login'); };
+  tabReg.onclick = function () { setMode('register'); };
+
+  function showMsg(text, kind) {
+    msg.textContent = text;
+    msg.className = 'auth-msg show ' + (kind || 'err');
+  }
+  function hideMsg() { msg.className = 'auth-msg'; msg.textContent = ''; }
+
+  /* ---- 明文校验（和服务端 auth.password_strength 同一套规则） ---- */
+  var COMMON = ['123456','password','123456789','12345678','qwerty','111111','abc123',
+    'iloveyou','admin','welcome','monkey','login','passw0rd','password1','password123',
+    'woaini','woaini1314','5201314','a123456','aaaaaa','qwe123','000000','654321'];
+
+  function check() {
+    var v = password.value;
+    var r = {
+      len: v.length >= MIN_LEN,
+      lower: /[a-z]/.test(v),
+      upper: /[A-Z]/.test(v),
+      digit: /[0-9]/.test(v),
+      sym: /[^A-Za-z0-9]/.test(v),
+      common: v.length > 0 && COMMON.indexOf(v.toLowerCase()) < 0,
+      seq: !/(abc|bcd|cde|123|234|345|qwe|wer|asd|sdf)/i.test(v)
+    };
+    return r;
+  }
+
+  function checkStrength() {
+    if (mode !== 'register') return;
+    var r = check();
+    Object.keys(r).forEach(function (k) {
+      var li = rulesEl.querySelector('[data-rule="' + k + '"]');
+      if (li) li.classList.toggle('ok', r[k]);
+    });
+    var score = 0;
+    if (r.len) score++;
+    if (r.lower && r.upper) score++;
+    if (r.digit && r.sym) score++;
+    if (r.common && r.seq) score++;
+    if (password.value.length >= 14) score++;
+    score = Math.min(4, score);
+    bars.forEach(function (b, i) {
+      b.className = 'bar' + (i < score ? ' on-' + score : '');
+    });
+    var names = ['太弱', '弱', '一般', '强', '很强'];
+    levelEl.textContent = password.value ? names[score] : '—';
+    var bad = Object.keys(r).filter(function (k) { return !r[k]; }).length;
+    hintEl.textContent = password.value ? (bad ? '还差 ' + bad + ' 项' : '符合要求') : '';
+  }
+
+  password.addEventListener('input', checkStrength);
+  username.addEventListener('input', function () { if (mode === 'register') checkStrength(); });
+
+  /* ---- 显示/隐藏密码 ---- */
+  eye.onclick = function () {
+    var show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    eye.classList.toggle('is-shown', show);
+    eye.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  };
+
+  /* ---- 提交 ---- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    hideMsg();
+    var body = {
+      username: username.value.trim(),
+      password: password.value
+    };
+
+    if (!body.username) { showMsg('请填写用户名'); username.focus(); return; }
+    if (!body.password) { showMsg('请填写密码'); password.focus(); return; }
+
+    if (mode === 'register') {
+      if (!/^[A-Za-z0-9_\-]{3,24}$/.test(body.username)) {
+        showMsg('用户名需 3-24 位，只能用字母、数字、下划线、中划线'); return;
+      }
+      var r = check();
+      var bad = Object.keys(r).filter(function (k) { return !r[k]; });
+      if (bad.length) { showMsg('密码强度不足：' + bad.length + ' 项未满足'); return; }
+      body.display_name = display.value.trim();
+    }
+
+    submit.disabled = true;
+    var label = submit.textContent;
+    submit.textContent = mode === 'register' ? '创建中…' : '登录中…';
+
+    fetch('/api/auth/' + mode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().then(function (j) { return { status: res.status, body: j }; });
+    }).then(function (r) {
+      if (r.body && r.body.ok) {
+        showMsg((mode === 'register' ? '账号已创建，' : '登录成功，') + '正在跳转…', 'ok');
+        setTimeout(function () { location.href = '/me'; }, 500);
+      } else {
+        showMsg((r.body && r.body.error) || '请求失败（' + r.status + '）');
+      }
+    }).catch(function (err) {
+      showMsg('网络错误：' + err);
+    }).finally(function () {
+      submit.disabled = false;
+      submit.textContent = label;
+    });
+  });
+
+  /* ---- 已登录提示 ---- */
+  var LOGGED_IN = {{ 'true' if logged_in else 'false' }};
+  if (LOGGED_IN) {
+    showMsg('你已经登录了，正在跳转到「我的」…', 'ok');
+    setTimeout(function () { location.href = '/me'; }, 800);
+  }
+})();
+</script>
+{% endblock %}

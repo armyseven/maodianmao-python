@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {% from "_macros.html" import code_block, section %}
 {% block title %}{{ drill_subject_name }} · 刷题{% endblock %}
 {% block status_lesson %}{{ drill_subject_name }}{% endblock %}
@@ -51,7 +52,7 @@
   <div class="chip-row">
     {% for s in subjects_list %}
     <a class="chip {% if s.key == drill_subject %}is-active{% endif %}"
-       href="/drill?subject={{ s.key }}">{{ s.icon }} {{ s.name }}</a>
+       href="/drill?subject={{ s.key }}">{{ icon('sub-' ~ s.key) }} {{ s.name }}</a>
     {% endfor %}
   </div>
 </section>

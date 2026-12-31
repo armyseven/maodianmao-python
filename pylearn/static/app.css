@@ -1593,11 +1593,19 @@ select:focus-visible, summary:focus-visible {
   border-radius: 10px;
   /* 中性玻璃底座：原用 var(--glow-a) 做 16% 底 + 26% 边框，
      九门科目九种颜色，实测「卡片左侧一圈彩色辉光」就是这里溢出来的。
-     改成中性玻璃，图标本身（emoji）已经带颜色，不需要底座再染一遍。 */
+     改成中性玻璃，图标本身（SVG）跟文字色走，不再给每科染色。 */
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
+  color: var(--accent);
   box-shadow: 0 1px 0 color-mix(in srgb, #fff 34%, transparent) inset,
               0 -1px 0 color-mix(in srgb, #000 18%, transparent) inset;
+}
+/* 图标从 emoji 换成了 SVG（icons.html 的 icon('sub-*')）。
+   SVG 不吃 font-size，必须显式给尺寸，否则会撑成默认的 20px 或爆掉。 */
+.subject-icon .icon {
+  width: 21px; height: 21px;
+  /* 38px 底座里 1.5 的线在手机上偏细，加粗一点 */
+  stroke-width: 1.7;
 }
 .subject-name {
   grid-area: name;
@@ -1625,7 +1633,9 @@ select:focus-visible, summary:focus-visible {
   grid-area: sub;
   margin: 0;
   font-size: var(--fs-12); color: var(--text-faint); line-height: 1.45;
-  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  /* 两行：十门科目里最短的副标题也要 18 字，一行必然全变成省略号
+     （实测「十重境界，从第一个 print 到能独立写 20…」）。两行能显示 90% 的文案。 */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
@@ -1808,15 +1818,11 @@ select:focus-visible, summary:focus-visible {
   .panel { display: none; }
 
   .tabbar {
+    /* ⚠️ 浮动胶囊的具体形态（left/right/bottom/圆角/三层阴影）在下面
+       3485 行的 .tabbar 里定义 —— 那里才是生效的那份。
+       这里只负责「手机上显示 flex」，不要重复定义几何，
+       否则两处不一致时会很难查（实测圆角被覆盖成 26px）。 */
     display: flex;
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    height: var(--tabbar-h);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    border-top: 1px solid var(--glass-border);
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, .20);
     z-index: 25;
   }
   /* 5 个 tab，每项竖排「图标 + 文字」。
@@ -3473,6 +3479,10 @@ html[data-theme="light"] .tabbar {
   left: 12px;
   right: 12px;
   bottom: 8px;
+  /* 宽屏上胶囊不能跟着拉到全屏宽 —— 那样就退化成"贴底的条"，
+     悬浮感全丢。它和页面内容同宽（520px）才像个控件。 */
+  max-width: 520px;
+  margin: 0 auto;
   height: var(--tabbar-h);
   border: 1px solid var(--glass-border);
   border-radius: 26px;
@@ -4246,6 +4256,40 @@ html.kb-open .content {
   margin-bottom: var(--sp-2);
 }
 .due-banner-icon { font-size: var(--fs-16); }
+
+/* ==========================================================================
+   图标 & 按压（第一批 UI 整改）
+   ========================================================================== */
+/* 链接/列表项里的图标：统一 17px，跟 12~13px 的文字配。
+   inline SVG 默认基线偏下，必须 inline-flex 居中，否则图标看着「掉下去了」。 */
+.sheet-item a, .subject-pills a, .tree-lesson-title, .due-banner-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet-item .icon, .subject-pills .icon, .tree-lesson-title .icon,
+.due-banner-icon .icon, .insight-ok .icon {
+  width: 17px; height: 17px;
+  flex: none;
+}
+/* 科目标题在刷题树里比别的字大一点，图标跟着放大 */
+.tree-lesson-title .icon { width: 18px; height: 18px; }
+
+/* 按压反馈：玻璃控件按下去要「陷进去」一点。
+   原来只有 .btn/.subject-card/.tool-card 有，Tab 和图标按钮没有 ——
+   实测「点图标没反应，以为没点上」。 */
+.tab, .icon-btn, .year-tab, .sheet-item a, .cal-year {
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1);
+}
+.tab:active, .icon-btn:active, .sheet-item a:active, .year-tab:active, .cal-year:active {
+  transform: scale(.95);
+}
+
+/* 登录页密码显隐：两个 SVG 用 class 切，不再改 textContent（会丢掉 SVG） */
+.eye .eye-off { display: none; }
+.eye.is-shown .eye-on { display: none; }
+.eye.is-shown .eye-off { display: block; }
+.eye .icon { width: 18px; height: 18px; }
 .due-banner-title {
   font-size: var(--fs-15);
   font-weight: 700;

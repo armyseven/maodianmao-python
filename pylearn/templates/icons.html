@@ -1,6 +1,17 @@
-{# 内联 SVG 图标（sprite 在 icons.svg）。界面内禁止位图，禁止 emoji。 #}
+{# 内联 SVG 图标库。界面内禁止位图，禁止 emoji。
+
+   用法：{% from "icons.html" import icon %}
+         {{ icon('search') }}
+         {{ icon('sub-rust') }}
+
+   两条约定：
+   1. 全部 24×24 viewBox、stroke="currentColor" —— 颜色跟文字走，主题切换不用改图标。
+   2. 科目图标统一前缀 sub-（sub-py / sub-linux …），和 UI 图标区分。
+
+   图标风格：线性、圆头、1.5 描边。和 tabbar 的内联 SVG 同一套语言。
+#}
 {% macro icon(name) -%}
-<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+<svg class="icon icon-{{ name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   {%- if name == 'play' -%}<polygon points="8 5 19 12 8 19 8 5"></polygon>
   {%- elif name == 'prev' -%}<polyline points="15 18 9 12 15 6"></polyline>
@@ -14,6 +25,120 @@
   {%- elif name == 'menu' -%}<line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
   {%- elif name == 'close' -%}<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
   {%- elif name == 'refresh' -%}<polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+
+  {# ================= 科目图标（sub-*） ================= #}
+  {# Python：两条交织的蛇，用两段圆角折线表达 #}
+  {%- elif name == 'sub-py' -%}
+    <path d="M12 3h4a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-4a2 2 0 0 0-2 2v1"/>
+    <path d="M12 21H8a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h4a2 2 0 0 0 2-2v-1"/>
+    <circle cx="14" cy="5.5" r="1"></circle><circle cx="10" cy="18.5" r="1"></circle>
+  {# Linux：终端窗口 + 提示符 #}
+  {%- elif name == 'sub-linux' -%}
+    <rect x="2.5" y="4" width="19" height="16" rx="2.5"></rect>
+    <polyline points="7 10 9.5 12.5 7 15"></polyline>
+    <line x1="12.5" y1="15" x2="17" y2="15"></line>
+  {# Docker：集装箱（三层堆叠） #}
+  {%- elif name == 'sub-docker' -%}
+    <rect x="3" y="13" width="18" height="4.5" rx="1.5"></rect>
+    <rect x="3" y="8" width="4.5" height="3.5" rx="1"></rect>
+    <rect x="8.75" y="8" width="4.5" height="3.5" rx="1"></rect>
+    <rect x="14.5" y="8" width="4.5" height="3.5" rx="1"></rect>
+    <path d="M8 5.5h4.5"></path>
+  {# K8s：舵轮（圆 + 八条辐条） #}
+  {%- elif name == 'sub-k8s' -%}
+    <circle cx="12" cy="12" r="8.5"></circle>
+    <circle cx="12" cy="12" r="2.5"></circle>
+    <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18"></path>
+  {# Rust：齿轮（圆 + 六个齿） #}
+  {%- elif name == 'sub-rust' -%}
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"></path>
+  {# 驾照：汽车侧影 #}
+  {%- elif name == 'sub-driving' -%}
+    <path d="M3 15.5V13l2-4.5A2 2 0 0 1 6.9 7h6.2a2 2 0 0 1 1.8 1.1L17 11h2.5a1.5 1.5 0 0 1 1.5 1.5v3"></path>
+    <circle cx="7" cy="16.5" r="2"></circle><circle cx="16.5" cy="16.5" r="2"></circle>
+    <path d="M9 16.5h5.5"></path>
+  {# 英语：对话气泡 + A #}
+  {%- elif name == 'sub-en' -%}
+    <path d="M20.5 12.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.2-3.6A7.5 7.5 0 1 1 20.5 12.5z"></path>
+    <path d="M9.5 15l2.5-5 2.5 5M10.4 13.4h3.2"></path>
+  {# 汉语：书页 + 折行 #}
+  {%- elif name == 'sub-zh' -%}
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"></path>
+    <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5A1.5 1.5 0 0 0 20 18.5z"></path>
+    <path d="M7 8.5h2M15 8.5h2M7 12h2M15 12h2"></path>
+  {# 韩语：对话气泡 + 圆（ㅇ） #}
+  {%- elif name == 'sub-ko' -%}
+    <path d="M20.5 12a7.5 7.5 0 0 1-7.5 7.5H9l-4.5 2 1.4-3.8A7.5 7.5 0 1 1 20.5 12z"></path>
+    <circle cx="12" cy="12" r="2.2"></circle>
+    <path d="M8.5 17.5h7"></path>
+  {# 日语：对话气泡 + 三点（假名节奏） #}
+  {%- elif name == 'sub-ja' -%}
+    <path d="M20.5 12a7.5 7.5 0 0 1-7.5 7.5H9l-4.5 2 1.4-3.8A7.5 7.5 0 1 1 20.5 12z"></path>
+    <circle cx="9" cy="11.5" r=".9"></circle><circle cx="12" cy="11.5" r=".9"></circle><circle cx="15" cy="11.5" r=".9"></circle>
+
+  {# ================= 工具 / UI 图标 ================= #}
+  {# 万年历 #}
+  {%- elif name == 'calendar' -%}
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect>
+    <line x1="3.5" y1="10" x2="20.5" y2="10"></line>
+    <line x1="8" y1="3" x2="8" y2="6.5"></line><line x1="16" y1="3" x2="16" y2="6.5"></line>
+    <path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"></path>
+  {# 打卡（方块勾） #}
+  {%- elif name == 'checkin' -%}
+    <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect>
+    <polyline points="8 12.2 10.8 15 16 9.2"></polyline>
+  {# 提醒（铃铛） #}
+  {%- elif name == 'reminder' -%}
+    <path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5"></path>
+    <path d="M10.3 19a2 2 0 0 0 3.4 0"></path>
+  {# 学情分析（折线图） #}
+  {%- elif name == 'insights' -%}
+    <path d="M3.5 3.5v17h17"></path>
+    <polyline points="7 15 10.5 10.5 13.5 13 19 6.5"></polyline>
+  {# 眼睛 / 闭眼（登录页） #}
+  {%- elif name == 'eye' -%}
+    <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path>
+    <circle cx="12" cy="12" r="2.8"></circle>
+  {%- elif name == 'eye-off' -%}
+    <path d="M2 12s3.5-6.5 10-6.5c2.2 0 4.2.8 5.8 1.9M22 12s-3.5 6.5-10 6.5c-2.2 0-4.2-.8-5.8-1.9"></path>
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+    <line x1="3.5" y1="3.5" x2="20.5" y2="20.5"></line>
+  {# 猫头（品牌 logo） #}
+  {%- elif name == 'cat' -%}
+    <path d="M5 9.5 4 4l4.5 3.2A8 8 0 0 1 12 6.5c1.2 0 2.4.25 3.5.7L20 4l-1 5.5A8 8 0 0 1 20 14a8 8 0 1 1-16 0 8 8 0 0 1 1-4.5z"></path>
+    <path d="M9.5 13v.5M14.5 13v.5"></path>
+    <path d="M10.5 17c.9.7 2.1.7 3 0"></path>
+  {# 设置齿轮 #}
+  {%- elif name == 'settings' -%}
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"></path>
+  {# 笔记（铅笔 + 纸） #}
+  {%- elif name == 'notes' -%}
+    <path d="M4.5 19.5v-3.2L15 5.8a2.2 2.2 0 0 1 3.1 0l.1.1a2.2 2.2 0 0 1 0 3.1L7.7 19.5H4.5z"></path>
+    <path d="M13.5 7.3l3.2 3.2"></path>
+  {# 在线教程（地球） #}
+  {%- elif name == 'web' -%}
+    <circle cx="12" cy="12" r="8.5"></circle>
+    <path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5S14.5 18.1 12 20.5C9.5 18.1 8.2 15.2 8.2 12S9.5 5.9 12 3.5z"></path>
+  {# 代码控制台（终端） #}
+  {%- elif name == 'console' -%}
+    <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect>
+    <polyline points="7 10 9.6 12.4 7 14.8"></polyline>
+    <line x1="12.5" y1="15" x2="17" y2="15"></line>
+  {# 学习报告（文档 + 柱状） #}
+  {%- elif name == 'report' -%}
+    <path d="M5.5 3.5h9l4.5 4.5v12.5h-13.5z"></path>
+    <path d="M14 3.5V8h4.5"></path>
+    <path d="M8.5 17.5v-3M12 17.5v-5M15.5 17.5v-2"></path>
+  {# 引用（引号） #}
+  {%- elif name == 'quote' -%}
+    <path d="M9 6.5c-2.8 1.2-4.5 3.5-4.5 6.5v4.5h5.5v-5H7c0-2 1-3.4 2.8-4.2z"></path>
+    <path d="M19.5 6.5c-2.8 1.2-4.5 3.5-4.5 6.5v4.5H20.5v-5H17c0-2 1-3.4 2.8-4.2z"></path>
+  {# 锁（登录安全提示） #}
+  {%- elif name == 'lock' -%}
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect>
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path>
   {%- endif -%}
 </svg>
 {%- endmacro %}

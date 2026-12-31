@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {# 薄弱点分析 + 错题复习计划 + 学习节奏。
 
    页面顺序按「先结论后细节」：
@@ -18,9 +19,9 @@
   <p class="sidebar-sub">基于错题本和打卡记录</p>
 </div>
 <nav class="sidebar-links">
-  <a href="/insights">📊 薄弱点分析</a>
-  <a href="/reminder">🔔 提醒事项</a>
-  <a href="/calendar">🗓 万年历</a>
+  <a href="/insights">{{ icon('insights') }} 薄弱点分析</a>
+  <a href="/reminder">{{ icon('reminder') }} 提醒事项</a>
+  <a href="/calendar">{{ icon('calendar') }} 万年历</a>
 </nav>
 {% endblock %}
 
@@ -36,7 +37,7 @@
     （统计区间：近 {{ w.days }} 天）
   </p>
   {% elif findings_count == 0 %}
-  <p class="insight-ok">✅ 近 {{ w.days }} 天没发现明显短板。<br>
+  <p class="insight-ok">{{ icon('check') }} 近 {{ w.days }} 天没发现明显短板。<br>
      各科时间分布和错题都比较均衡，保持就行。</p>
   {% else %}
   <ul class="finding-list">

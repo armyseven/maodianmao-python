@@ -90,7 +90,9 @@ def _build_print_macro(idx: int) -> dict:
     spec, val, correct = specs[ci]
     name = shells[si]
     prompt = f"`let {name} = {val}; println!(\"{spec}\", {name});` 打印出的结果是？"
-    wrong = [x[2] for x in specs if x[2] != correct][:3]
+    # ⚠️ 干扰项必须去重：{:?} 和 {:#?} 的正确答案都是 "42"，
+    # 不去重会生成 ['42','00042','42'] 这种重复选项。
+    wrong = list(dict.fromkeys(x[2] for x in specs if x[2] != correct))[:3]
     explain = {
         "{:?}": "Debug 打印，不加引号、无前导零。",
         "{:#?}:": "Pretty Debug 会多行缩进（这里是单值，看不出差别）。",

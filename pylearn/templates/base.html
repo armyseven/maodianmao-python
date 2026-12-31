@@ -1,4 +1,5 @@
 <!doctype html>
+{% from "icons.html" import icon %}
 <html lang="zh-CN" data-theme="{{ theme }}">
 <head>
 <meta charset="utf-8">
@@ -37,7 +38,7 @@
 {% if due_reminders %}
 <div class="due-banner" id="due-banner" role="alert">
   <div class="due-banner-head">
-    <span class="due-banner-icon" aria-hidden="true">🔔</span>
+    <span class="due-banner-icon" aria-hidden="true">{{ icon('reminder') }}</span>
     <span class="due-banner-title">今天有 {{ due_reminders | length }} 件事</span>
     <a class="due-banner-all" href="/reminder">全部</a>
   </div>

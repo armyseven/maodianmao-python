@@ -21,8 +21,9 @@ from urllib.parse import parse_qs, unquote, unquote_plus, urlparse
 from pylearn import config
 from pylearn.engine import progress
 from pylearn.platform import paths
-from pylearn.routes import (api, calendar_routes, checkin_routes, insights_routes,
-                             notes_api, pages, update_api, web_routes)
+from pylearn.routes import (api, auth_api, calendar_routes, checkin_routes,
+                             insights_routes, notes_api, pages, update_api,
+                             web_routes)
 
 ROUTES: list[tuple[str, re.Pattern, Callable[..., None]]] = [
     ("GET", re.compile(r"^/$"), pages.index),
@@ -76,6 +77,16 @@ ROUTES: list[tuple[str, re.Pattern, Callable[..., None]]] = [
     ("POST", re.compile(r"^/api/notes/save$"), notes_api.save_export),
     ("POST", re.compile(r"^/api/notes/import$"), notes_api.import_note),
     ("GET", re.compile(r"^/notes-assets/(?P<path>[\w./\-]+)$"), notes_api.attachment_file),
+    # ---- 账号（登录/注册/强度/会话）----
+    ("GET", re.compile(r"^/login$"), auth_api.login_page),
+    ("GET", re.compile(r"^/api/auth/status$"), auth_api.status),
+    ("GET", re.compile(r"^/api/auth/strength$"), auth_api.strength),
+    ("GET", re.compile(r"^/api/auth/me$"), auth_api.me),
+    ("GET", re.compile(r"^/api/auth/suggest$"), auth_api.suggest),
+    ("POST", re.compile(r"^/api/auth/register$"), auth_api.register),
+    ("POST", re.compile(r"^/api/auth/login$"), auth_api.login),
+    ("POST", re.compile(r"^/api/auth/logout$"), auth_api.logout),
+    ("POST", re.compile(r"^/api/auth/password$"), auth_api.change_password),
     # ---- 在线教程（菜鸟教程 / 鸟哥私房菜）----
     ("GET", re.compile(r"^/web$"), web_routes.index),
     ("GET", re.compile(r"^/web/(?P<site>runoob|vbird)$"), web_routes.site_index),
@@ -167,6 +178,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control",
                          extra.pop("Cache-Control", "no-store"))
         self.send_header("Connection", "close")   # Android WebView 对 keep-alive 处理不稳
+        # 会话滑动续期：handler 上挂了 _renew_token 就重发 Cookie。
+        # 延迟 import 避免和 routes 循环依赖；放在这里是因为所有响应都会过 _send。
+        renew = getattr(self, "_renew_token", None)
+        if renew and "Set-Cookie" not in extra:
+            from pylearn.routes.auth_api import COOKIE, COOKIE_MAX_AGE
+
+            extra["Set-Cookie"] = (f"{COOKIE}={renew}; Path=/;"
+                                   f" Max-Age={COOKIE_MAX_AGE};"
+                                   " HttpOnly; SameSite=Lax")
         for key, value in extra.items():
             self.send_header(key, value)
         self.end_headers()
@@ -174,12 +194,16 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         self.close_connection = True
 
-    def send_json(self, payload: dict, status: int = 200) -> None:
+    def send_json(self, payload: dict, status: int = 200,
+                  extra: dict | None = None) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self._send(status, body, "application/json; charset=utf-8")
+        self._send(status, body, "application/json; charset=utf-8",
+                   dict(extra or {}))
 
-    def send_html(self, html: str, status: int = 200) -> None:
-        self._send(status, html.encode("utf-8"), "text/html; charset=utf-8")
+    def send_html(self, html: str, status: int = 200,
+                  extra: dict | None = None) -> None:
+        self._send(status, html.encode("utf-8"), "text/html; charset=utf-8",
+                   dict(extra or {}))
 
     def read_json(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
@@ -267,7 +291,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def make_server(host: str = config.HOST, port: int = config.PORT) -> ThreadingHTTPServer:
     """创建服务器（不启动），方便测试里直接拿到 socket。"""
-    from pylearn.engine import calendar_lunar, checkin, insights, notes, reminder
+    from pylearn.engine import (auth, calendar_lunar, checkin, insights,
+                                notes, reminder)
 
     paths.data_dir()
     progress.init()
@@ -276,6 +301,7 @@ def make_server(host: str = config.HOST, port: int = config.PORT) -> ThreadingHT
     reminder.init()
     insights.init()
     notes.init()
+    auth.init()          # users 表（登录/注册用）
     return Server((host, port), Handler)
 
 

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "icons.html" import icon %}
 {# 万年历：公历/农历双历 + 中外节日 + 二十四节气 + 用户纪念日。
 
    设计取舍
@@ -19,8 +20,8 @@
   <p class="sidebar-sub">公历 + 农历 · 节日节气 · 纪念日</p>
 </div>
 <nav class="sidebar-links">
-  <a href="/calendar">📅 本月日历</a>
-  <a href="/checkin">📊 打卡记录</a>
+  <a href="/calendar">{{ icon('calendar') }} 本月日历</a>
+  <a href="/checkin">{{ icon('checkin') }} 打卡记录</a>
   <a href="/me">← 返回我的</a>
 </nav>
 {% endblock %}
