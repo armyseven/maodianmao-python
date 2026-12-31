@@ -241,7 +241,10 @@ def test_api_routes_registered():
 def test_android_installer_bridge_and_permission():
     assert "def install_apk(" in NATIVE
     assert "def update_apk_dir(" in NATIVE
-    assert "com.pylearn.pylearn.fileprovider" in NATIVE
+    # FileProvider 的 authority 改成动态取包名了（换包名/多 App 共存时硬编码会失效），
+    # 所以这里验的是「动态获取 + 拼接 .fileprovider」而不是某个固定字符串。
+    assert "getPackageName" in NATIVE
+    assert ".fileprovider" in NATIVE
     assert "application/vnd.android.package-archive" in NATIVE
     assert "FLAG_GRANT_READ_URI_PERMISSION" in NATIVE
     assert "runOnUiThread" in NATIVE
