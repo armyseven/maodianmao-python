@@ -1,6 +1,6 @@
 [project]
 name = "pylearn"
-version = "0.0.1.4"
+version = "0.0.1.5"
 description = "交互式 Python 自学系统（Android APK 版）"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -26,7 +26,7 @@ filterwarnings = ["ignore::DeprecationWarning"]
 [tool.briefcase]
 project_name = "PyLearn"
 bundle = "com.maodianmao"
-version = "0.0.1.4"
+version = "0.0.1.5"
 license = "MIT"
 license_files = ["LICENSE"]
 authors = [{ name = "armyseven", email = "army.seven@outlook.com" }]
@@ -97,6 +97,26 @@ build_gradle_extra_content = """
 android.defaultConfig.python {
     staticProxy "pylearn.android_bridge.chrome"
     staticProxy "pylearn.android_bridge.download"
+}
+
+// ⚠️ 显式指定 debug 签名，不依赖 Gradle 的隐式行为。
+//
+// 背景：Gradle 的 Android 插件在 debug 构建时若发现 ~/.android/debug.keystore
+// 不存在（或里面没有可用私钥），会**自动生成一份新的** —— 于是 CI 每次构建
+// 签名都不同，手机端覆盖安装直接报 INSTALL_FAILED_UPDATE_INCOMPATIBLE。
+//
+// workflow 里会把固定密钥转成 JKS 放到那个路径，这里再显式指一次，
+// 双保险：万一 Gradle 的默认路径解析和我们的不一致，也不会退回随机签名。
+//
+// ⚠️ 这个文件是追加在 app/build.gradle 末尾的（不在 android {} 块内），
+// 所以要用 android.signingConfigs.debug 这种「配置已有对象」的写法，
+// 而不是 signingConfigs { debug { ... } }（那会新建一个覆盖默认值）。
+android.signingConfigs.debug {
+    storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+    storePassword "android"
+    keyAlias "androiddebugkey"
+    keyPassword "android"
+    storeType "JKS"
 }
 """
 primary_color = { day = "#6C8CFF", night = "#6C8CFF" }

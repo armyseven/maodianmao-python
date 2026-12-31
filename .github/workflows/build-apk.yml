@@ -52,14 +52,30 @@ jobs:
           fi
           mkdir -p "$HOME/.android"
           echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > /tmp/debug.p12
+
+          # ⚠️ 关键：PKCS12 转 JKS 时**不能带 -destkeypass**（PKCS12 只有一个密码，
+          # 分开指定会让 keytool 静默只导入证书、不导入私钥）。
+          # 结果是 keystore 里没有 PrivateKeyEntry，Gradle 找不到可用密钥，
+          # 就自己生成一份新的 → 每次构建签名都不同 → 覆盖安装冲突（实测踩过）。
           keytool -importkeystore \
             -srckeystore /tmp/debug.p12 -srcstoretype PKCS12 -srcstorepass android \
             -destkeystore "$HOME/.android/debug.keystore" -deststoretype JKS \
-            -deststorepass android -destkeypass android -noprompt 2>&1 | tail -2
+            -deststorepass android -noprompt
           rm -f /tmp/debug.p12
-          echo "✓ 密钥已就位："
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
-            | grep -E "Keystore type|SHA256:" | head -2
+
+          # ⚠️ 必须断言「私钥真的在」，不能只看 Keystore type —— 空 keystore 也会
+          # 输出 "Keystore type: JKS"，第一版就是在这里假通过。
+          echo "✓ 密钥内容："
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
+            | grep -E "Your keystore contains|Entry type|PrivateKeyEntry|SHA-256:" | head -5
+          if ! keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
+               | grep -q "PrivateKeyEntry"; then
+            echo "❌ keystore 里没有私钥，Gradle 会退回去自动生成 → 签名不固定"
+            exit 1
+          fi
+          echo "✓ 私钥已确认存在，签名将固定为下面的指纹（下次构建应完全一致）："
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android 2>&1 \
+            | grep -A 1 "SHA-256:" | head -2
 
       # GitHub 的 ubuntu-latest 镜像自带 JDK 17 + Android SDK（含 build-tools / platform 35）。
       # Chaquopy 只认 JDK 17，镜像里正好是 17，不需要额外装。
