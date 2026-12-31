@@ -168,8 +168,8 @@ def test_poetry_metadata_not_reusing_vocab_text():
 
 def test_language_subjects_registered():
     listed = {s["key"]: s for s in subjects.subjects()}
-    assert len(listed) == 9
-    for key in ("en", "zh", "ko", "ja"):
+    assert len(listed) == 10
+    for key in ("en", "zh", "ko", "ja", "rust"):
         assert key in listed
     for subject, count in (("en", 4), ("zh", 5), ("ko", 1), ("ja", 1)):
         cats = [c[1] for c in CATALOG if c[0] == subject]

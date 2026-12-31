@@ -73,6 +73,14 @@ SUBJECTS: dict[str, Subject] = {
         icon="☸️",
         tags=("容器", "集群"),
     ),
+    "rust": Subject(
+        key="rust",
+        name="Rust 系统编程",
+        subtitle="所有权、借用、生命周期、并发，写安全的系统级代码。",
+        module="pylearn.bank.gen_rust",
+        icon="🦀",
+        tags=("编程", "系统级"),
+    ),
     "driving": Subject(
         key="driving",
         name="驾照刷题",
