@@ -37,13 +37,13 @@
        aria-label="下个月">下月 ›</a>
   </div>
 
-  {# 年份快捷跳转：每 10 年一档，不放下拉框（200 项太长） #}
+  {# 年份快捷跳转：每 10 年一档，不放下拉框（200 项太长）
+     顺序必须与 quick_years 一致（升序）—— 以前把当前年单独提到第一位，
+     渲染出来是 2026 / 2006 / 2016 / 2036 / 2046，中间断档看不出规律。 #}
   <nav class="cal-years" aria-label="年份跳转">
-    <a class="cal-year is-active" href="/calendar?year={{ year }}&month={{ month }}">{{ year }}</a>
     {% for y in quick_years %}
-      {% if y != year %}
-      <a class="cal-year" href="/calendar?year={{ y }}&month={{ month }}">{{ y }}</a>
-      {% endif %}
+      <a class="cal-year{% if y == year %} is-active{% endif %}"
+         href="/calendar?year={{ y }}&month={{ month }}">{{ y }}</a>
     {% endfor %}
     <a class="cal-year" href="/calendar">回到今天</a>
   </nav>
