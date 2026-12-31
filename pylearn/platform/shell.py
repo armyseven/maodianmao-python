@@ -55,9 +55,9 @@ def serve_webview(url: str, title: str = config.APP_NAME) -> None:
 
     # ⚠️ Toga 的签名是 App(name, app_id, ...) —— 第一个参数是**显示名**
     # （Android 的 About 菜单会把它当标题）。以前写成
-    #   toga.App("com.pylearn.pylearn", title, ...)
+    #   toga.App("com.pylearn.pylearn", title, ...)  # 旧包名
     # 结果顶部 ActionBar 右边出现 "About com.pylearn.pylearn"。
-    toga.App(title, "com.pylearn.pylearn", startup=_startup).main_loop()
+    toga.App(title, "com.maodianmao.pylearn", startup=_startup).main_loop()
 
 
 def start_background(fn, name: str = "pylearn-http") -> threading.Thread:

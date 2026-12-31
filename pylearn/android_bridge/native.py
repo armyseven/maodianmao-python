@@ -104,8 +104,12 @@ def install_apk(apk_path: str) -> bool:
         toast("安装包不存在，请重新下载")
         return False
     try:
+        # ⚠️ FileProvider 的 authority 必须跟 applicationId 一致，不能写死：
+        # 换包名（如 com.pylearn.pylearn → com.maodianmao.pylearn）后就坏了，
+        # 表现为「导出 APK 后点安装没反应」。所以从 activity 动态取包名。
+        pkg = str(activity.getPackageName())
         uri = FileProvider.getUriForFile(
-            activity, "com.pylearn.pylearn.fileprovider", apk)
+            activity, f"{pkg}.fileprovider", apk)
         intent = Intent(Intent.ACTION_VIEW)
         intent.setDataAndType(uri, "application/vnd.android.package-archive")
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
