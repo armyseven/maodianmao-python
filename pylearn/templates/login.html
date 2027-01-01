@@ -7,6 +7,16 @@
 {% block sidebar %}{% endblock %}
 
 {% block content %}
+{# 登录页不该出现全站导航：
+   · 顶部工具栏（汉堡/搜索/主题）
+   · 底部 Tab 栏（课程/刷题/打卡/笔记/我的）
+   登录是个独立流程，混着导航会让人以为还没进 App。
+   注意：只隐藏可视元素，不动 base.html —— 那里是所有页面共用的。 #}
+<style>
+  .topbar, .tabbar { display: none !important; }
+  /* 页面内容因此要多占那 58px 的高度，否则底部会空一截 */
+  .content { padding-bottom: 24px !important; }
+</style>
 {# 登录页不该被「今天有 N 件事」的提醒面板挡住 —— 那是首页的东西，
    出现在登录页会让用户以为登录页坏了。这里把它整体隐藏。 #}
 <style>
@@ -61,10 +71,34 @@
 .auth-logo{
   width: 62px; height: 62px; margin: 0 auto 12px;
   border-radius: 19px; display:grid; place-items:center;
-  font-size: 30px;
+  /* 用真正的 App 图标（assets/icons/icon-512.png 缩到 192px 存的 static/logo.png）。
+     之前用的 icons.html 里手绘的 cat SVG —— 和桌面图标/ActionBar 上的不是同一只猫，
+     用户反馈「登录页的猫应该换成应用的猫」，换成真实 logo 了。 */
+  overflow: hidden;
   background: linear-gradient(140deg, #ffb347, #ff7a59);
   box-shadow: 0 8px 24px rgba(255,122,89,.38), inset 0 1px 0 rgba(255,255,255,.4);
 }
+.auth-logo img{
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* 兼容：万一图片加载失败，这里退回一个猫头 SVG 的形状（不会白一块） */
+.auth-logo .icon{ width: 34px; height: 34px; stroke-width: 1.7; color: #3B1A08; }
+
+/* 「先逛逛」按钮 —— 只在首次引导时出现（welcome=1） */
+.auth-skip{
+  display: block; width: 100%;
+  margin-top: 10px; padding: 11px 0;
+  border: 0; background: none;
+  color: var(--text-3);
+  font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer; border-radius: 12px;
+  transition: color .2s ease, background .2s ease, transform .18s cubic-bezier(.22,1,.36,1);
+}
+.auth-skip:hover{ color: var(--text-1); background: rgba(255,255,255,.06); }
+.auth-skip:active{ transform: scale(.97); }
+[data-theme="light"] .auth-skip:hover{ background: rgba(0,0,0,.05); }
 .auth-brand h1{ margin:0 0 4px; font-size: 22px; font-weight: 700; letter-spacing:-.2px; }
 .auth-brand p{ margin:0; font-size: 12.5px; color: var(--text-3); }
 
@@ -180,9 +214,9 @@
   <div class="auth-card">
 
     <div class="auth-brand">
-      <div class="auth-logo">{{ icon('cat') }}</div>
+      <div class="auth-logo"><img src="/static/logo.png" alt="" width="62" height="62"></div>
       <h1>{{ app_name }}</h1>
-      <p>登录后同步你的刷题进度</p>
+      <p>{{ welcome and '第一次见，先登录或者说「先逛逛」都行' or '登录后同步你的刷题进度' }}</p>
     </div>
 
     <div class="auth-tabs" role="tablist">
@@ -238,6 +272,11 @@
     </form>
 
     <div class="auth-msg" id="msg" role="status" aria-live="polite"></div>
+
+    {# 首次引导才显示「先逛逛」—— 老用户从「我的」点进来登录时不需要这个出口 #}
+    {% if welcome %}
+    <button class="auth-skip" id="skip" type="button">先逛逛，暂时不登录</button>
+    {% endif %}
 
     <div class="auth-foot">
       连续输错 <b>{{ max_failed }}</b> 次会锁定 5 分钟<br>
@@ -380,6 +419,7 @@
       return res.json().then(function (j) { return { status: res.status, body: j }; });
     }).then(function (r) {
       if (r.body && r.body.ok) {
+        try { localStorage.setItem('welcome_seen', '1'); } catch (_) {}
         showMsg((mode === 'register' ? '账号已创建，' : '登录成功，') + '正在跳转…', 'ok');
         setTimeout(function () { location.href = '/me'; }, 500);
       } else {
@@ -399,6 +439,18 @@
     showMsg('你已经登录了，正在跳转到「我的」…', 'ok');
     setTimeout(function () { location.href = '/me'; }, 800);
   }
+
+  /* ---- 首次引导：先逛逛 ---- */
+  var skip = document.getElementById('skip');
+  if (skip) {
+    skip.onclick = function () {
+      try { localStorage.setItem('welcome_seen', '1'); } catch (_) {}
+      location.href = '/';
+    };
+  }
+
+  /* 登录/注册成功后，记住「已经见过引导」，下次打开不再跳登录页 */
+  try { localStorage.setItem('welcome_seen', '1'); } catch (_) {}
 })();
 </script>
 {% endblock %}

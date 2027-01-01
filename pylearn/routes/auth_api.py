@@ -193,8 +193,15 @@ def suggest(handler) -> None:
 # 页面
 # ==========================================================================
 def login_page(handler) -> None:
-    """GET /login —— 登录/注册页。"""
+    """GET /login —— 登录/注册页。
+
+    `?welcome=1` 表示「首次启动引导」：页面会多一句问候 + 「先逛逛」按钮。
+    从「我的」点进来的老用户不带这个参数，不显示跳过出口。
+    """
     from pylearn.routes.pages import _base, render, subjects_list
+
+    qs = (getattr(handler, "path", "") or "").split("?", 1)
+    welcome = len(qs) > 1 and "welcome=1" in qs[1]
 
     handler.send_html(render("login.html", **_base(
         handler,
@@ -202,6 +209,7 @@ def login_page(handler) -> None:
         logged_in=bool(current_user(handler)),
         min_length=auth.MIN_LENGTH,
         max_failed=auth.MAX_FAILED,
+        welcome=welcome,
         subjects_list=subjects_list(),
     )))
 

@@ -1051,6 +1051,32 @@ document.addEventListener('DOMContentLoaded', () => {
   initFontSize();
   initDrill();
   initCheckin();
+  initFirstRunWelcome();
+
+  /* 首次启动引导：未登录 + 从没见过引导 → 拉去 /login?welcome=1。
+     用户点「先逛逛」或登录成功后都会写 localStorage.welcome_seen，
+     之后就不再打扰（重装 App 会重置，等于重新引导一次，符合预期）。
+     只在首页跑，避免在每个页面都跳一次。 */
+  function initFirstRunWelcome() {
+    try {
+      if (location.pathname !== '/') return;
+      if (localStorage.getItem('welcome_seen')) return;
+      /* 已登录的人不需要引导。异步查，命中才跳 —— 未登录时首页会先闪一下，
+         这是可接受的（引导本来就该是少数情况）。 */
+      fetch('/api/auth/status')
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var d = j && j.data ? j.data : {};
+          if (d.logged_in) {
+            localStorage.setItem('welcome_seen', '1');
+            return;
+          }
+          localStorage.setItem('welcome_seen', '1');   // 只引导一次，跳过去就标记
+          location.replace('/login?welcome=1');
+        })
+        .catch(function () { /* 接口挂了不阻塞使用 */ });
+    } catch (_) { /* localStorage 不可用时静默跳过 */ }
+  }
 
   const idle = (fn) => {
     if ('requestIdleCallback' in window) {
