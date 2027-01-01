@@ -242,6 +242,15 @@ jobs:
             RANGE="${GITHUB_REF_NAME}（首个版本）"
           fi
 
+          # ⚠️ 完整提交正文。`%s` 只有标题一行，写代码时那些「为什么改、改了什么」
+          # 全在 body 里，只用 %s 会把细节全丢掉（v0.0.1.7 就是这样：5 条改动
+          # 只显示了 1 行摘要）。格式：`标题` + 空行 + 正文 + 分隔线。
+          if [ -n "$PREV" ]; then
+            FULL=$(git log --reverse --pretty=format:'**%s**%n%n%b%n---%n' "$PREV"..HEAD)
+          else
+            FULL=$(git log --reverse --pretty=format:'**%s**%n%n%b%n---%n' -30)
+          fi
+
           {
             echo "## 更新内容"
             echo ""
@@ -261,6 +270,19 @@ jobs:
               OTHER=$(echo "$LOG" | grep -vE '^- (feat|fix)' | head -20)
               if [ -n "$OTHER" ]; then echo "### 其他改动"; echo ""; echo "$OTHER"; echo ""; fi
             fi
+
+            # 完整提交记录放折叠块 —— 正文里常有 markdown 表格、代码块、清单，
+            # 混在正文流里会把页面结构搞乱；折叠起来默认不占地方，
+            # 想知道细节的人点开能看全。
+            if [ -n "$FULL" ]; then
+              echo "<details>"
+              echo "<summary>📋 完整提交记录（点开看细节）</summary>"
+              echo ""
+              echo "$FULL"
+              echo "</details>"
+              echo ""
+            fi
+
             echo ""
             echo "## 安装"
             echo ""
