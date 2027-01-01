@@ -32,10 +32,28 @@
 .auth-page{
   --auth-spring: cubic-bezier(.34,1.56,.64,1);
   max-width: 420px;
-  margin: 8vh auto 40px;
+  /* ⚠️ 不能用纯 8vh：Android WebView 的 vh 在键盘弹出时**不会更新**，
+     页面会按「完整屏高」布局，登录按钮被键盘盖住（实测真机和模拟器都是这样：
+     弹键盘后下半屏全黑，按钮滚不上去）。
+     min(8dvh, 72px) —— dvh 会跟着视口变，再给个 72px 上限防止大屏上飘太高。 */
+  margin: min(8dvh, 72px) auto 40px;
   padding: 0 20px;
 }
 @media (min-width: 720px){ .auth-page{ margin-top: 12vh; } }
+
+/* ⚠️ 键盘弹出时（视口高度 < 600px）把品牌区收起来。
+   实测：键盘占掉半屏后，logo + 标题 + 切换 + 两个输入框已经超过可视高度，
+   登录按钮被挤到屏幕外，用户看不到也点不到。
+   收起品牌区能让「表单 + 按钮」完整留在可视区里。 */
+@media (max-height: 600px){
+  .auth-page{ margin-top: 8px !important; padding-bottom: 8px; }
+  .auth-brand{ display: none; }
+  .auth-card{ padding: 18px 20px 20px; }
+  .auth-tabs{ margin-bottom: 14px; }
+  .field{ margin-bottom: 10px; }
+  /* 键盘弹出时强度条会挤掉输入框的位置，收到密码框下方一行 */
+  .rules{ display: none; }
+}
 
 /* 玻璃卡 */
 .auth-card{
